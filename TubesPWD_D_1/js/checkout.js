@@ -418,57 +418,56 @@ document.addEventListener("DOMContentLoaded", function () {
     card.appendChild(priceBox);
 
     // tanggal hanya ditampilkan untuk kendaraan sewa
-    if(item.mode === 'rent') {
-       var dateSection = document.createElement("div");
-        dateSection.className = "rental-date-item";
+    // UBAH / TAMBAH: bungkus baris tanggal di dalam info agar sejajar rapi di sebelah kanan gambar
+    if (item.mode === "rent") {
+      var dateSection = document.createElement("div");
+      dateSection.className = "rental-date-item";
 
-        var dateLabel = document.createElement("label");
-        dateLabel.textContent = "Rental Start Date";
+      var startRow = document.createElement("div");
+      startRow.className = "rental-date-row";
 
-        var startInput = document.createElement("input");
-        startInput.type = "date";
-        startInput.className = "rental-start-date";
-        startInput.setAttribute(
-          "data-duration-days",
+      var dateLabel = document.createElement("label");
+      dateLabel.textContent = "Rental Start Date";
+
+      var startInput = document.createElement("input");
+      startInput.type = "date";
+      startInput.className = "rental-start-date";
+      startInput.setAttribute("data-duration-days", item.duration_days);
+      startInput.setAttribute("data-id-kendaraan", item.id_kendaraan);
+
+      var today = formatDateLocalISO(new Date());
+      startInput.value = today;
+      startInput.min = today;
+
+      startRow.appendChild(dateLabel);
+      startRow.appendChild(startInput);
+
+      var endRow = document.createElement("div");
+      endRow.className = "rental-end-date";
+
+      var endTextLabel = document.createElement("span");
+      endTextLabel.textContent = "Rental End Date:";
+
+      var endDateValue = document.createElement("strong");
+
+      function updateEndDate() {
+        var endDate = hitungTanggalSelesai(
+          startInput.value,
           item.duration_days
         );
-        startInput.setAttribute(
-            "data-id-kendaraan",
-            item.id_kendaraan
-        );
+        endDateValue.textContent = endDate ? formatTanggalTampil(endDate) : "-";
+      }
 
-        // Default tanggal mulai adalah hari ini
-        var today = formatDateLocalISO(new Date());
-        startInput.value = today;
-        startInput.min = today;
+      startInput.addEventListener("change", updateEndDate);
+      updateEndDate();
 
-        var endLabel = document.createElement("div");
-        endLabel.className = "rental-end-date";
+      endRow.appendChild(endTextLabel);
+      endRow.appendChild(endDateValue);
 
-        function updateEndDate() {
-            var endDate = hitungTanggalSelesai(
-                startInput.value,
-                item.duration_days
-            );
+      dateSection.appendChild(startRow);
+      dateSection.appendChild(endRow);
 
-            if (endDate) {
-                endLabel.textContent =
-                    "Rental End Date: " + formatTanggalTampil(endDate);
-            } else {
-                endLabel.textContent = "Rental End Date: -";
-            }
-        }
-
-        // Perbarui tanggal selesai saat tanggal mulai berubah
-        startInput.addEventListener("change", updateEndDate);
-
-        updateEndDate();
-
-        dateSection.appendChild(dateLabel);
-        dateSection.appendChild(startInput);
-        dateSection.appendChild(endLabel);
-
-        card.appendChild(dateSection);
+      info.appendChild(dateSection);
     }
 
     return card;
