@@ -272,6 +272,12 @@
   color: #f3f3f3;
 }
 
+#checkoutPage .checkout-item-main > .item-info {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
 #checkoutPage .rental-start-date {
   background-color: transparent;
   color: #f3f3f3;
