@@ -435,6 +435,11 @@
     gap: 12px;
   }
 
+  #checkoutPage .checkout-item-main > .item-info {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
   #checkoutPage .item-thumb {
     flex: none;
     width: 100%;
