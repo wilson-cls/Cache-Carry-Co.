@@ -199,6 +199,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   flex: 1;
   min-width: 0;
 }
@@ -213,6 +214,7 @@
   padding: 4px 12px;
   border-radius: 999px;
   margin-bottom: 8px;
+  display: inline-block;
 }
 
 #checkoutPage .item-name {
@@ -237,6 +239,7 @@
   flex-direction: column;
   justify-content: center;
   flex-shrink: 0;
+  align-items: flex-end;
 }
 
 #checkoutPage .item-price {
