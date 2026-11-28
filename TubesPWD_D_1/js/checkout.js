@@ -413,9 +413,13 @@ document.addEventListener("DOMContentLoaded", function () {
     priceBox.appendChild(price);
     priceBox.appendChild(unit);
 
-    card.appendChild(thumb);
-    card.appendChild(info);
-    card.appendChild(priceBox);
+    var mainRow = document.createElement("div");
+    mainRow.className = "checkout-item-main";
+    mainRow.appendChild(thumb);
+    mainRow.appendChild(info);
+    mainRow.appendChild(priceBox);
+
+    card.appendChild(mainRow);
 
     // tanggal hanya ditampilkan untuk kendaraan sewa
     if (item.mode === "rent") {
