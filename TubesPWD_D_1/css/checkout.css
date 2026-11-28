@@ -171,13 +171,6 @@
   width: 100%;
 }
 
-#checkoutPage .item-thumb {
-  width: 168px;
-  height: 112px;
-  flex-shrink: 0;
-  margin-right: 0;
-}
-
 /* thumbnail gambar item */
 #checkoutPage .item-thumb {
   width: 168px;
@@ -187,6 +180,8 @@
   overflow: hidden;
   flex-shrink: 0;
   margin-right: 0;
+  flex: 0 0 168px;
+  margin: 0;
 }
 
 #checkoutPage .item-thumb img {
@@ -202,8 +197,9 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  flex: 1;
+  flex: 1 1 240px;
   min-width: 0;
+  width: auto;
 }
 
 #checkoutPage .item-badge {
@@ -242,6 +238,7 @@
   justify-content: center;
   flex-shrink: 0;
   align-items: flex-end;
+  flex: 0 0 auto;
 }
 
 #checkoutPage .item-price {
