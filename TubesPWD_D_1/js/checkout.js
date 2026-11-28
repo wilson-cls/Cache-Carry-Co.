@@ -418,7 +418,6 @@ document.addEventListener("DOMContentLoaded", function () {
     card.appendChild(priceBox);
 
     // tanggal hanya ditampilkan untuk kendaraan sewa
-    // UBAH / TAMBAH: bungkus baris tanggal di dalam info agar sejajar rapi di sebelah kanan gambar
     if (item.mode === "rent") {
       var dateSection = document.createElement("div");
       dateSection.className = "rental-date-item";
@@ -467,7 +466,7 @@ document.addEventListener("DOMContentLoaded", function () {
       dateSection.appendChild(startRow);
       dateSection.appendChild(endRow);
 
-      info.appendChild(dateSection);
+      card.appendChild(dateSection);
     }
 
     return card;
