@@ -160,12 +160,6 @@
 }
 
 /* Wadah daftar item yang di-render oleh JavaScript */
-#checkoutPage .checkout-items {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
 #checkoutPage .checkout-item {
   display: flex;
   flex-direction: row;
@@ -173,6 +167,13 @@
   justify-content: space-between;
   gap: 24px;
   width: 100%;
+}
+
+#checkoutPage .item-thumb {
+  width: 168px;
+  height: 112px;
+  flex-shrink: 0;
+  margin-right: 0;
 }
 
 /* thumbnail gambar item */
