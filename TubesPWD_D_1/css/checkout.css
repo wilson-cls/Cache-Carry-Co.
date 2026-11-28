@@ -162,6 +162,12 @@
 /* Wadah daftar item yang di-render oleh JavaScript */
 #checkoutPage .checkout-items {
   display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+#checkoutPage .checkout-item {
+  display: flex;
   flex-direction: row;
   align-items: flex-start;
   justify-content: space-between;
@@ -177,7 +183,7 @@
   border-radius: 14px;
   overflow: hidden;
   flex-shrink: 0;
-  margin-right: 24px;
+  margin-right: 0;
 }
 
 #checkoutPage .item-thumb img {
@@ -246,62 +252,59 @@
 }
 
 /* rent date */
-.rental-date-section {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 12px 0;width: 100%;
-    align-self: stretch;
-
+#checkoutPage .rental-date-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  width: 100%;
+  align-self: stretch;
 }
 
-.rental-date-field {
-    display: flex;
-    gap: 12px;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    width: 100%;
+#checkoutPage .rental-date-row,
+#checkoutPage .rental-end-date {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  font-size: 13px;
+  color: #f3f3f3;
 }
 
-.rental-date-field input[type="date"] {
-    background-color: transparent;
-    color: #F3F3F3;
-    border: 1px solid #FCA311;
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-family: inherit;
-    font-size: 14px;
-    color-scheme: dark;
-    width: fit-content;
-    max-width: 100%;
-    cursor: pointer;
+#checkoutPage .rental-start-date {
+  background-color: transparent;
+  color: #f3f3f3;
+  border: 1px solid #fca111;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  color-scheme: dark;
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
 }
 
-.rental-date-field input[type="date"]:focus {
-    outline: none;
-    border-color: #FCA311;
+#checkoutPage .rental-start-date:focus {
+  outline: none;
+  border-color: #fca111;
 }
 
-.rental-date-end {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    font-size: 13px;
-    color: #f3f3f3;
-    gap: 12px;
-    width: 100%;
+#checkoutPage .rental-start-date::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  margin-left: 8px;
+  cursor: pointer;
 }
 
-.rental-date-end strong {
-    background-color: transparent;
-    border: 1px solid #fca111;
-    border-radius: 8px;
-    padding: 8px 12px;
-    color: #fca111;
-    font-weight: 500;
+#checkoutPage .rental-end-date strong {
+  background-color: transparent;
+  border: 1px solid #fca111;
+  border-radius: 8px;
+  padding: 8px 14px;
+  color: #fca111;
+  font-weight: 500;
 }
 
 /* opsi metode pembayaran */
@@ -416,9 +419,8 @@
 
   #checkoutPage .checkout-items {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 24px;
+    flex-direction: column;
+    gap: 28px;
   }
   
   #checkoutPage .item-thumb {
