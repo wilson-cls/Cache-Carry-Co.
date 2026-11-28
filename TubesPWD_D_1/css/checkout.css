@@ -16,7 +16,6 @@
 }
 
 /* label dan alamat penerima */
-/* Bagian kotak penerima berisi nama dan alamat */
 #checkoutPage .recipient-section {
   padding: 0 8px;
   margin-bottom: 26px;
@@ -192,6 +191,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  flex: 1;
+  min-width: 0;
 }
 
 #checkoutPage .item-badge {
@@ -227,6 +228,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 #checkoutPage .item-price {
@@ -246,6 +248,8 @@
 .rental-date-section {
     display: flex;
     flex-direction: column;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
     margin: 12px 0;
 }
@@ -253,18 +257,24 @@
 .rental-date-field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
 }
 
 .rental-date-field input[type="date"] {
-    background-color: #2A2A2A;
+    background-color: transparent;
     color: #F3F3F3;
-    border: 1px solid #383838;
+    border: 1px solid #FCA311;
     border-radius: 8px;
     padding: 8px 10px;
     font-family: inherit;
     font-size: 14px;
     color-scheme: dark;
+    width: fit-content;
+    max-width: 100%;
+    cursor: pointer;
 }
 
 .rental-date-field input[type="date"]:focus {
@@ -273,12 +283,21 @@
 }
 
 .rental-date-end {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
     font-size: 13px;
-    color: #d1d5db;
+    color: #f3f3f3;
 }
 
 .rental-date-end strong {
-    color: #FCA311;
+    background-color: transparent;
+    border: 1px solid #fca111;
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #fca111;
+    font-weight: 500;
 }
 
 /* opsi metode pembayaran */
@@ -338,6 +357,7 @@
   font-size: 14px;
   color: #d8d8d8;
   line-height: 1.55;
+  justify-content: space-between;
 }
 
 /* total pembayaran akhir & order button */
@@ -384,7 +404,7 @@
   background-color: #f3f3f3;
 }
 
-/* Penyesuaian tampilan untuk layar kecil/mobile */
+/* tampilan untuk mobile */
 @media (max-width: 640px) {
   #checkoutPage.checkout-container {
     padding: 24px 16px 48px 16px;
