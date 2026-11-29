@@ -3,7 +3,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // elemen DOM utama untuk daftar card, notifikasi, dan modal form
     var vehicleList = document.getElementById("vehicle-list");
-    var feedbackBox = document.getElementById("vehicle-feedback");
     var toastEl = document.getElementById("toast-notification");
     var modal = document.getElementById("vehicle-form-modal");
     var form = document.getElementById("vehicle-form");
@@ -47,14 +46,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 3000);
     }
 
-    // status di area atas vehicle card
-    function showFeedback(message) {
-        if (!feedbackBox) {
-            return;
-        }
-        feedbackBox.textContent = message;
-        feedbackBox.classList.remove("hidden");
-    }
+
 
     // Isi dropdown pilihan kategori pada form modal (form edit & create)
     function initCategoryOptions() {
@@ -160,7 +152,6 @@ document.addEventListener("DOMContentLoaded", function () {
                             : "Vehicle added successfully";
                         closeModal();
                         loadVehicles();
-                        showFeedback(msg);
                         showToast(msg, false);
                     } else {
                         showToast(res.message || "Failed to save vehicle.", true);
@@ -308,8 +299,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     var res = JSON.parse(xhr.responseText);
                     if (res.success) {
                         loadVehicles();
-                        showFeedback("Sukses menghapus kendaraan.");
-                        showToast("Sukses menghapus kendaraan.", false);
+                        showToast("Vehicle deleted successfully", false);
                     } else {
                         showToast(res.message || "Failed to delete vehicle.", true);
                     }
