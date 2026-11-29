@@ -63,19 +63,48 @@
 
                 <!-- search & sort -->
                 <div id="section-search-sort">
+
                     <div id="searchBar-transaction">
-                        <img src="../TubesPWD_D_1/images/Search.svg" alt="Search Icon" class="searchIcon" />
-                        <input type="text" name="transactionSearch" id="transaction-search" placeholder="Find transaction to view..."/>
+                        <img src="../TubesPWD_D_1/images/Search.svg"
+                            alt="Search Icon"
+                            class="searchIcon" />
+
+                        <input type="text"
+                            name="transactionSearch"
+                            id="transaction-search"
+                            placeholder="Find transaction..." />
                     </div>
 
-                    <div id="sort-data">
-                        <span class="sort-label">Sort</span>
-                        <select name="sorting" id="sorting-select">
-                            <option value="type" selected = "selected" id="type">Type</option>
-                            <option value="status" id="status">Status</option>
-                            <option value="date-asc" id="date-asc">Date (Oldest)</option>
-                            <option value="date-desc" id="date-desc">Date (Newest)</option>
-                        </select>
+                    <div id="filter-data">
+
+                        <div class="filter-item">
+                            <label for="filter-type">Type</label>
+                            <select id="filter-type" name="type">
+                                <option value="all">All Types</option>
+                                <option value="purchase">Purchase</option>
+                                <option value="rental">Rental</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-item">
+                            <label for="filter-status">Status</label>
+                            <select id="filter-status" name="status">
+                                <option value="all">All Status</option>
+                                <option value="processed">Processed</option>
+                                <option value="shipped">Shipped</option>
+                                <option value="done">Done</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-item">
+                            <label for="sorting-select">Sort by Date</label>
+                            <select id="sorting-select" name="sorting">
+                                <option value="date-desc">Newest First</option>
+                                <option value="date-asc">Oldest First</option>
+                            </select>
+                        </div>
+
                     </div>
                 </div>
 
@@ -93,7 +122,8 @@
                                     <th>Customer</th>
                                     <th>Vehicle</th>
                                     <th>Type</th>
-                                    <th>Details</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -151,12 +181,43 @@
                         </div>
                     </div>
 
+                    <div id="edit-transaction-modal">
+                        <div id="edit-transaction-content">
+
+                            <div id="edit-transaction-header">
+                                <h2>Update Transaction Status</h2>
+                                <button type="button" id="close-edit-modal">&times;</button>
+                            </div>
+
+                            <div id="edit-transaction-information">
+                                <p>Transaction ID</p>
+                                <span id="edit-transaction-id">-</span>
+                            </div>
+
+                            <div id="edit-status-container">
+                                <label for="edit-transaction-status">Transaction Status</label>
+
+                                <select id="edit-transaction-status" name="status">
+                                    <option value="processed">Processed</option>
+                                    <option value="shipped">Shipped</option>
+                                    <option value="done">Done</option>
+                                    <option value="cancelled">Cancelled</option>
+                                </select>
+                            </div>
+
+                            <div id="edit-transaction-footer">
+                                <button type="button" id="cancel-edit-button">Cancel</button>
+                                <button type="button" id="save-status-button">Save Changes</button>
+                            </div>
+
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
     </div>
 
-  <script type="text/javascript" src="js/admin-dashboard.js"></script>
   <script type="text/javascript" src="js/admin-transaksi.js"></script>
 </body>
 

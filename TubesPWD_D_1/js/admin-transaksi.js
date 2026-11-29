@@ -1,83 +1,142 @@
-/* === POP UP VIEW DETAILS ===*/
-
-// 1. DATA CONTOH TRANSAKSI
-
-const transactionData = {
-    "TRX-001": {
-        vehicleName: "Toyota Avanza",
-        vehiclePrice: "IDR 250.000.000",
-        vehicleImage: "../TubesPWD_D_1/images/Kendaraan Darat/Ariel Nomad.svg",
-        address: "Yogyakarta, Indonesia",
-        transactionDate: "29 November 2026",
-        status: "Processing"
-    }
-};
-
-
-// 2. AMBIL ELEMEN XHTML
+// AMBIL ELEMEN XHTML
 
 const transactionTableBody = document.getElementById("data-transaction");
 const transactionModal = document.getElementById("transaction-detail-modal");
 const closeModalButton = document.getElementById("close-detail-modal");
 const closeDetailButton = document.getElementById("close-detail-button");
 
+// Elemen Edit Transaction Modal
+const editTransactionModal = document.getElementById("edit-transaction-modal");
+const closeEditModalButton = document.getElementById("close-edit-modal");
+const cancelEditButton = document.getElementById("cancel-edit-button");
+const saveStatusButton = document.getElementById("save-status-button");
 
-//3. TAMPILKAN DETAIL TRANSAKSI
+const editTransactionId = document.getElementById("edit-transaction-id");
+const editTransactionStatus = document.getElementById("edit-transaction-status");
+
+// Elemen sort
+const sortSelect = document.getElementById("sorting-select");
+const searchInput = document.getElementById("transaction-search");
+const typeFilter = document.getElementById("filter-type");
+const statusFilter = document.getElementById("filter-status");
+
+const btnSignOut = document.querySelector("#sign-out-button");
+
+const dataTransaction = document.getElementById("data-transaction");
+
+const TRANSACTION_API = "adminTransaksi.php";
+
+let selectedTransactionId = "";
+let requestCounter = 0;
+let searchTimer = null;
+
+function buatStatusBadge(status) {
+    const statusSpan = document.createElement("span");
+
+    const statusClass = {
+        processed: "processing",
+        shipped: "shipped",
+        done: "completed",
+        cancelled: "cancelled"
+    };
+
+    statusSpan.className =
+        "status " + (statusClass[status] || "processing");
+
+    statusSpan.textContent =
+        status.charAt(0).toUpperCase() + status.slice(1);
+
+    return statusSpan;
+}
+
+
+// ==========================================
+// FORMAT TANGGAL
+// ==========================================
+
+function formatTanggal(tanggal) {
+    if (!tanggal) return "-";
+
+    // Jika PHP sudah mengirim format 29 Nov 2026,
+    // tampilkan langsung tanpa mengubahnya.
+    if (/^\d{2} [A-Za-z]{3} \d{4}$/.test(tanggal)) {
+        return tanggal;
+    }
+
+    const tanggalDate = new Date(
+        tanggal.replace(" ", "T")
+    );
+
+    if (isNaN(tanggalDate.getTime())) {
+        return tanggal;
+    }
+
+    return tanggalDate.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+
+// ==========================================
+// TAMPILKAN DETAIL TRANSAKSI
+// ==========================================
 
 if (transactionTableBody) {
     transactionTableBody.addEventListener("click", function(event) {
         const clickedLink = event.target.closest(".view-details");
 
-        if (clickedLink) {
-            event.preventDefault();
+        if (!clickedLink) return;
 
-            // Ambil ID transaksi dari tombol
-            const transactionId = clickedLink.getAttribute("data-transaction-id");
+        event.preventDefault();
 
-            // Cari data transaksi berdasarkan ID
-            const transaction = transactionData[transactionId];
+        const row = clickedLink.closest("tr");
 
-            if (!transaction) {
-                console.log("Data transaksi tidak ditemukan");
-                return;
-            }
+        if (!row) return;
 
-            // Tampilkan data ke dalam pop-up
-            const idEl = document.getElementById("detail-transaction-id");
-            const nameEl = document.getElementById("detail-vehicle-name");
-            const priceEl = document.getElementById("detail-vehicle-price");
-            const imageEl = document.getElementById("detail-vehicle-image");
-            const addressEl = document.getElementById("detail-transaction-address");
-            const dateEl = document.getElementById("detail-transaction-date");
-            const statusEl = document.getElementById("detail-transaction-status");
+        const transaction = JSON.parse(
+            row.getAttribute("data-transaction")
+        );
 
-            if (idEl) idEl.textContent = transactionId;
-            if (nameEl) nameEl.textContent = transaction.vehicleName;
-            if (priceEl) priceEl.textContent = transaction.vehiclePrice;
-            if (imageEl) imageEl.src = transaction.vehicleImage;
-            if (addressEl) addressEl.textContent = transaction.address;
-            if (dateEl) dateEl.textContent = transaction.transactionDate;
-            if (statusEl) statusEl.textContent = transaction.status;
+        document.getElementById("detail-transaction-id").textContent =
+            transaction.id_transaksi || "-";
 
-            // Tampilkan pop-up
-            if (transactionModal) {
-                transactionModal.style.display = "flex";
-            }
+        document.getElementById("detail-vehicle-name").textContent =
+            transaction.kendaraan || "-";
+
+        document.getElementById("detail-vehicle-price").textContent =
+            transaction.harga || "-";
+
+        document.getElementById("detail-vehicle-image").src =
+            transaction.foto ||
+            "../TubesPWD_D_1/images/Kendaraan Darat/Ariel Nomad.svg";
+
+        document.getElementById("detail-transaction-address").textContent =
+            transaction.alamat_pengiriman || "-";
+
+        document.getElementById("detail-transaction-date").textContent =
+            formatTanggal(transaction.tanggal_transaksi);
+
+        document.getElementById("detail-transaction-status").textContent =
+            transaction.status || "-";
+
+        if (transactionModal) {
+            transactionModal.style.display = "flex";
         }
     });
 }
 
 
-// 4. FUNGSI MENUTUP POP-UP
+// ==========================================
+// TUTUP POPUP DETAIL
+// ==========================================
 
 function closeTransactionModal() {
     if (transactionModal) {
         transactionModal.style.display = "none";
     }
 }
-
-
-// 5. TOMBOL CLOSE POP-UP
 
 if (closeModalButton) {
     closeModalButton.addEventListener("click", closeTransactionModal);
@@ -87,31 +146,13 @@ if (closeDetailButton) {
     closeDetailButton.addEventListener("click", closeTransactionModal);
 }
 
-
-//6. KLIK AREA DI LUAR POP-UP
-
 if (transactionModal) {
     transactionModal.addEventListener("click", function(event) {
         if (event.target === transactionModal) {
             closeTransactionModal();
         }
     });
-}
 
-
-
-// 7. TUTUP POP-UP DENGAN TOMBOL ESCAPE
-
-document.addEventListener("keydown", function(event) {
-    if (event.key === "Escape") {
-        closeTransactionModal();
-    }
-});
-
-
-// 8. ATUR TAMPILAN AWAL POP UP 
-
-if (transactionModal) {
     transactionModal.style.display = "none";
     transactionModal.style.position = "fixed";
     transactionModal.style.top = "0";
@@ -124,142 +165,296 @@ if (transactionModal) {
     transactionModal.style.zIndex = "9999";
 }
 
-
-// ==== search & sort ====
-
-// sorting transaction
-var sortSelect = document.getElementById("sorting-select");
-var searchInput = document.getElementById("transaction-search");
-var dataTransaction = document.getElementById("data-transaction");
-var resetBtn = document.getElementById("btn-reset");
-
-// membuang respons lama kalau ada response baru
-var requestCounter = 0;
-var searchTimer = null;
-
-// Function to retrieve transactions
+// show transaction
 async function tampilkanTransaksi(sort, q) {
-    var myRequest = ++requestCounter;
+    const myRequest = ++requestCounter;
 
-    var url = "transaction.php?sort=" + encodeURIComponent(sort) +
-              "&q=" + encodeURIComponent(q || "");
+    const type = typeFilter ? typeFilter.value : "all";
+    const status = statusFilter ? statusFilter.value : "all";
+
+    const url = TRANSACTION_API +
+        "?sort=" + encodeURIComponent(sort) +
+        "&q=" + encodeURIComponent(q || "") +
+        "&type=" + encodeURIComponent(type) +
+        "&status=" + encodeURIComponent(status);
 
     try {
-        const response = await fetch(url);
-        const result = await response.json();
+        const response = await fetch(url, {
+            headers: {
+                "Accept": "application/json"
+            }
+        });
 
-        if (myRequest !== requestCounter) {
-            return;
+        // Membaca respons sebagai teks terlebih dahulu
+        const responseText = await response.text();
+
+        let result;
+
+        try {
+            result = JSON.parse(responseText);
+        } catch (error) {
+            throw new Error(
+                "Server did not return JSON. Check the PHP endpoint URL and PHP errors."
+            );
         }
+
+        if (myRequest !== requestCounter) return;
 
         if (!response.ok || !result.success) {
-            throw new Error(result.message || "Failed to fetch data");
+            throw new Error(
+                result.message || "Failed to fetch transactions."
+            );
         }
 
-        if (dataTransaction) {
-            dataTransaction.innerHTML = "";
-            dataTransaction.style.color = "";
+        if (!dataTransaction) return;
 
-            if (result.data.length === 0) {
-                const emptyRow = document.createElement("tr");
-                const emptyCell = document.createElement("td");
+        dataTransaction.innerHTML = "";
 
-                emptyCell.colSpan = 6;
-                emptyCell.textContent = "Transaction not found";
-                emptyRow.appendChild(emptyCell);
-                dataTransaction.appendChild(emptyRow);
-                return;
-            }
+        if (!result.data || result.data.length === 0) {
+            const emptyRow = document.createElement("tr");
+            const emptyCell = document.createElement("td");
 
-            result.data.forEach(transaksi => {
-                if (transaksi.id_transaksi) {
-                    transactionData[transaksi.id_transaksi] = {
-                        vehicleName: transaksi.kendaraan || "-",
-                        vehiclePrice: transaksi.harga || "-",
-                        vehicleImage: transaksi.foto || "../TubesPWD_D_1/images/Kendaraan Darat/Ariel Nomad.svg",
-                        address: transaksi.alamat_pengiriman || "-",
-                        transactionDate: transaksi.tanggal_transaksi || "-",
-                        status: transaksi.status || "-"
-                    };
-                }
+            emptyCell.colSpan = 7;
+            emptyCell.textContent = "Transaction not found";
 
-                const row = document.createElement("tr");
+            emptyRow.appendChild(emptyCell);
+            dataTransaction.appendChild(emptyRow);
 
-                const idCell = document.createElement("td");
-                idCell.textContent = transaksi.id_transaksi || "-";
-
-                const customerCell = document.createElement("td");
-                customerCell.textContent = transaksi.customer || "-";
-
-                const vehicleCell = document.createElement("td");
-                vehicleCell.textContent = transaksi.kendaraan || "-";
-
-                const typeCell = document.createElement("td");
-                typeCell.textContent = transaksi.tipe || "-";
-
-                const detailsCell = document.createElement("td");
-                const detailsLink = document.createElement("a");
-                detailsLink.href = "#";
-                detailsLink.classList.add("view-details");
-                detailsLink.setAttribute("data-transaction-id", transaksi.id_transaksi || "");
-                detailsLink.textContent = "View Details";
-                detailsCell.appendChild(detailsLink);
-
-                const actionCell = document.createElement("td");
-                const editBtn = document.createElement("button");
-                editBtn.type = "button";
-                editBtn.classList.add("edit-transaksi");
-                editBtn.setAttribute("data-transaction-id", transaksi.id_transaksi || "");
-                editBtn.textContent = "Edit";
-                actionCell.appendChild(editBtn);
-
-                row.appendChild(idCell);
-                row.appendChild(customerCell);
-                row.appendChild(vehicleCell);
-                row.appendChild(typeCell);
-                row.appendChild(detailsCell);
-                row.appendChild(actionCell);
-
-                dataTransaction.appendChild(row);
-            });
-        }
-    } catch (error) {
-        if (myRequest !== requestCounter) {
             return;
         }
 
-        console.error("Error: ", error);
+        result.data.forEach(transaksi => {
+            const row = document.createElement("tr");
+
+            row.setAttribute(
+                "data-transaction",
+                JSON.stringify(transaksi)
+            );
+
+            // Transaction ID
+            const idCell = document.createElement("td");
+            idCell.textContent = transaksi.id_transaksi || "-";
+
+            // Customer
+            const customerCell = document.createElement("td");
+            customerCell.textContent = transaksi.customer || "-";
+
+            // Vehicle
+            const vehicleCell = document.createElement("td");
+            vehicleCell.textContent = transaksi.kendaraan || "-";
+
+            // Type
+            const typeCell = document.createElement("td");
+            typeCell.textContent = transaksi.tipe || "-";
+
+            // Status
+            const statusCell = document.createElement("td");
+            statusCell.appendChild(
+                buatStatusBadge((transaksi.status || "processed").toLowerCase())
+            );
+
+            // Date
+            const dateCell = document.createElement("td");
+            dateCell.textContent = formatTanggal(
+                transaksi.tanggal_transaksi
+            );
+
+            // Action: View Details + Edit
+            const actionCell = document.createElement("td");
+
+            const detailsLink = document.createElement("a");
+            detailsLink.href = "#";
+            detailsLink.classList.add("view-details");
+            detailsLink.textContent = "View Details";
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.classList.add("edit-transaksi");
+            editBtn.textContent = "Edit";
+
+            editBtn.setAttribute(
+                "data-transaction-id",
+                transaksi.id_transaksi || ""
+            );
+
+            actionCell.appendChild(detailsLink);
+            actionCell.appendChild(document.createTextNode(" "));
+            actionCell.appendChild(editBtn);
+
+            row.appendChild(idCell);
+            row.appendChild(customerCell);
+            row.appendChild(vehicleCell);
+            row.appendChild(typeCell);
+            row.appendChild(statusCell);
+            row.appendChild(dateCell);
+            row.appendChild(actionCell);
+
+            dataTransaction.appendChild(row);
+        });
+
+    } catch (error) {
+        if (myRequest !== requestCounter) return;
+
+        console.error("Transaction Error:", error);
 
         if (dataTransaction) {
             dataTransaction.innerHTML = "";
+
             const errorRow = document.createElement("tr");
             const errorCell = document.createElement("td");
 
-            errorCell.colSpan = 6;
+            errorCell.colSpan = 7;
             errorCell.textContent = "Failed to Load Transaction";
+
             errorRow.appendChild(errorCell);
             dataTransaction.appendChild(errorRow);
         }
     }
 }
 
+
+// edit transaction
+
+if (transactionTableBody) {
+    transactionTableBody.addEventListener("click", function(event) {
+        const clickedButton = event.target.closest(".edit-transaksi");
+
+        if (!clickedButton) return;
+
+        selectedTransactionId =
+            clickedButton.getAttribute("data-transaction-id");
+
+        const row = clickedButton.closest("tr");
+
+        if (!row) return;
+
+        const transaction = JSON.parse(
+            row.getAttribute("data-transaction")
+        );
+
+        if (editTransactionId) {
+            editTransactionId.textContent = selectedTransactionId;
+        }
+
+        if (editTransactionStatus) {
+            editTransactionStatus.value =
+                (transaction.status || "processed").toLowerCase();
+        }
+
+        if (editTransactionModal) {
+            editTransactionModal.style.display = "flex";
+        }
+    });
+}
+
+
+function closeEditTransactionModal() {
+    if (editTransactionModal) {
+        editTransactionModal.style.display = "none";
+    }
+
+    selectedTransactionId = "";
+}
+
+
+if (editTransactionModal) {
+    editTransactionModal.style.display = "none";
+}
+
+if (closeEditModalButton) {
+    closeEditModalButton.addEventListener(
+        "click",
+        closeEditTransactionModal
+    );
+}
+
+if (cancelEditButton) {
+    cancelEditButton.addEventListener(
+        "click",
+        closeEditTransactionModal
+    );
+}
+
+
+// save new status
+if (saveStatusButton) {
+    saveStatusButton.addEventListener("click", async function() {
+
+        if (!selectedTransactionId) {
+            alert("Transaction ID not found.");
+            return;
+        }
+
+        const newStatus = editTransactionStatus.value;
+
+        const formData = new FormData();
+        formData.append("id_transaksi", selectedTransactionId);
+        formData.append("status", newStatus);
+
+        saveStatusButton.disabled = true;
+        saveStatusButton.textContent = "Saving...";
+
+        try {
+            const response = await fetch(TRANSACTION_API, {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json"
+                },
+                body: formData
+            });
+
+            const responseText = await response.text();
+
+            let result;
+
+            try {
+                result = JSON.parse(responseText);
+            } catch (error) {
+                throw new Error(
+                    "Server did not return JSON while updating status."
+                );
+            }
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Failed to update transaction status."
+                );
+            }
+
+            alert("Transaction status updated successfully.");
+
+            closeEditTransactionModal();
+
+            // Muat ulang tabel dengan filter yang sedang aktif
+            updateTampilan();
+
+        } catch (error) {
+            console.error("Update error:", error);
+            alert(error.message);
+
+        } finally {
+            saveStatusButton.disabled = false;
+            saveStatusButton.textContent = "Save Changes";
+        }
+    });
+}
+
+
+// search filter sorting
+
 function updateTampilan() {
-    let sort = "type";
-    let q = "";
-
-    if (sortSelect) {
-        sort = sortSelect.value;
-    } else {
-        sort = "type";
-    }
-
-    if (searchInput) {
-        q = searchInput.value.trim();
-    } else {
-        q = "";
-    }
+    const sort = sortSelect ? sortSelect.value : "date-desc";
+    const q = searchInput ? searchInput.value.trim() : "";
 
     tampilkanTransaksi(sort, q);
+}
+
+if (typeFilter) {
+    typeFilter.addEventListener("change", updateTampilan);
+}
+
+if (statusFilter) {
+    statusFilter.addEventListener("change", updateTampilan);
 }
 
 if (sortSelect) {
@@ -272,29 +467,23 @@ if (searchInput) {
         searchTimer = setTimeout(updateTampilan, 300);
     });
 
-    searchInput.addEventListener("keydown", function(e) {
-        if (e.key === "Enter") {
-            e.preventDefault();
+    searchInput.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
             clearTimeout(searchTimer);
             updateTampilan();
         }
     });
 }
 
-if (resetBtn) {
-    resetBtn.addEventListener("click", function() {
-        if (sortSelect) {
-            sortSelect.value = "type";
-        }
+updateTampilan();
 
-        if (searchInput) {
-            searchInput.value = "";
+if (btnSignOut) {
+    btnSignOut.addEventListener("click", function() {
+        if (confirm("Are you sure you want to sign out?")) {
+            window.location.href = "logout.php";
         }
-
-        clearTimeout(searchTimer);
-        updateTampilan();
     });
 }
 
-// Display all transactions when the page first opens
-updateTampilan();
+

@@ -226,6 +226,8 @@
 
 /* DASHBOARD OVERVIEW */
 
+/* DASHBOARD OVERVIEW */
+
 #dashboard-overview{
     background-color: #2A2A2A;
     border: 1px solid #383838;
@@ -263,16 +265,30 @@
     border-right: none;
 }
 
-.overview-item p{
-    color: #A0A0A0;
-    font-size: 13px;
-    margin-bottom: 14px;
+/* Label status */
+#dashboard-overview .overview-item p{
+    color: #F3F3F3;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    margin: 0 0 12px;
 }
 
-.overview-item h3{
+/* Angka */
+#dashboard-overview .overview-item h3{
     color: #FCA311;
-    font-size: 30px;
+    font-size: 42px;
     font-weight: 700;
+    line-height: 1;
+    margin: 0 0 10px;
+}
+
+/* Deskripsi kecil */
+#dashboard-overview .overview-description{
+    display: block;
+    color: #8A8A8A;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
 
@@ -366,21 +382,46 @@
 
 /* TRANSACTION STATUS */
 
-.status{
-    display: inline-block;
-    padding: 6px 10px;
-    border-radius: 5px;
-    font-size: 10px;
+.status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px 12px;
+    border-radius: 6px;
+
+    font-size: 12px;
     font-weight: 600;
+    letter-spacing: 0.2px;
+
+    white-space: nowrap;
+    border: 1px solid transparent;
 }
 
-.status.processing{
-    background-color: rgba(252, 163, 17, 0.15);
-    color: #FCA311;
+/* PROCESSED */
+.status.processing {
+    background-color: #49351D;
+    color: #FFC36A;
+    border-color: #725126;
 }
 
-.status.completed{
-    background-color: rgba(243, 243, 243, 0.12);
-    color: #F3F3F3;
+/* SHIPPED */
+.status.shipped {
+    background-color: #203849;
+    color: #83C9F2;
+    border-color: #315B76;
 }
 
+/* DONE */
+.status.completed {
+    background-color: #203B2B;
+    color: #83D69B;
+    border-color: #315C3E;
+}
+
+/* CANCELLED */
+.status.cancelled {
+    background-color: #472727;
+    color: #F18B8B;
+    border-color: #713B3B;
+}

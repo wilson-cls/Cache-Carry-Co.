@@ -1,7 +1,7 @@
 // elemen statistik
-const totalPurchases = document.getElementById("total-purchases");
-const totalRentals = document.getElementById("total-rentals");
 const totalProcessing = document.getElementById("total-processing");
+const totalShipped = document.getElementById("total-shipped");
+const totalActiveRentals = document.getElementById("total-active-rentals");
 const totalCompleted = document.getElementById("total-completed");
 
 // elemen tabel
@@ -10,7 +10,7 @@ const transactionList = document.getElementById("transaction-list");
 // elemen navigasi
 const menuLinks = document.querySelectorAll(".menu-link");
 const btnSignOut = document.querySelector("#sign-out-button");
-const btnViewAll = document.querySelector("view-all");
+const btnViewAll = document.querySelector("#view-all");
 
 function loadDashboard() {
     fetch("adminDashboard.php", {
@@ -35,9 +35,9 @@ function loadDashboard() {
         }
 
         // Menampilkan statistik
-        totalPurchases.textContent = result.statistics.total_purchases;
-        totalRentals.textContent = result.statistics.total_rentals;
         totalProcessing.textContent = result.statistics.total_processing;
+        totalShipped.textContent = result.statistics.total_shipped;
+        totalActiveRentals.textContent = result.statistics.total_active_rentals;
         totalCompleted.textContent = result.statistics.total_completed;
 
         // Menampilkan transaksi terbaru
@@ -85,10 +85,7 @@ function displayTransactions(transactions) {
 
         // ID transaksi
         const idCell = document.createElement("td");
-
-        const transactionCode = transaction.tipe === "Purchase" ? "P-" : "R-";
-
-        idCell.textContent = transactionCode + transaction.id_transaksi;
+        idCell.textContent = transaction.id_transaksi || "-";
 
         // Nama pelanggan
         const customerCell = document.createElement("td");
@@ -100,12 +97,10 @@ function displayTransactions(transactions) {
 
         // Tipe transaksi
         const typeCell = document.createElement("td");
-
         typeCell.textContent = transaction.tipe;
 
         // Status transaksi
         const statusCell = document.createElement("td");
-
         const statusSpan = document.createElement("span");
 
         const statusClass = {
@@ -114,6 +109,8 @@ function displayTransactions(transactions) {
             done: "completed",
             cancelled: "cancelled"
         };
+
+        const currentStatus = (transaction.status || "processed").toLowerCase();
 
         statusSpan.className = "status " + (statusClass[transaction.status] || "processing");
 
@@ -126,19 +123,17 @@ function displayTransactions(transactions) {
 
         // Tanggal transaksi
         const dateCell = document.createElement("td");
-
-        const transactionDate =
-            new Date(transaction.tanggal.replace(" ", "T"));
+        const transactionDate = new Date(transaction.tanggal.replace(" ", "T"));
 
         if (!isNaN(transactionDate.getTime())) {
             dateCell.textContent =
-                transactionDate.toLocaleDateString("id-ID", {
+                transactionDate.toLocaleDateString("en-GB", {
                     day: "2-digit",
                     month: "short",
                     year: "numeric"
                 });
         } else {
-            dateCell.textContent = transaction.tanggal;
+            dateCell.textContent = transaction.tanggal || "-";
         }
 
         // Memasukkan seluruh kolom ke baris

@@ -3,19 +3,7 @@
 
     header('Content-Type: application/json; charset=utf-8');
 
-    // Menghitung total pembelian
-    $queryPembelian = "SELECT COUNT(*) AS total FROM pembelian";
-
-    $resultPembelian = mysqli_query($conn, $queryPembelian);
-    $totalPembelian = mysqli_fetch_assoc($resultPembelian)['total'];
-
-    // Menghitung total penyewaan
-    $queryPenyewaan = "SELECT COUNT(*) AS total FROM penyewaan";
-
-    $resultPenyewaan = mysqli_query($conn, $queryPenyewaan);
-    $totalPenyewaan = mysqli_fetch_assoc($resultPenyewaan)['total'];
-
-    // Menghitung transaksi yang sedang diproses
+    // Menghitung transaksi Processing
     $queryProcessing = "SELECT
             (SELECT COUNT(*) FROM pembelian WHERE status = 'processed')
             +
@@ -26,7 +14,30 @@
     $resultProcessing = mysqli_query($conn, $queryProcessing);
     $totalProcessing = mysqli_fetch_assoc($resultProcessing)['total'];
 
-    // Menghitung transaksi yang selesai
+
+    // Menghitung transaksi Shipped
+    $queryShipped = "SELECT
+            (SELECT COUNT(*) FROM pembelian WHERE status = 'shipped')
+            +
+            (SELECT COUNT(*) FROM penyewaan WHERE status = 'shipped')
+            AS total
+    ";
+
+    $resultShipped = mysqli_query($conn, $queryShipped);
+    $totalShipped = mysqli_fetch_assoc($resultShipped)['total'];
+
+
+    // Menghitung Active Rentals
+    $queryActiveRentals = "SELECT COUNT(*) AS total 
+                           FROM penyewaan
+                           WHERE status IN ('processed', 'shipped')
+    ";
+
+    $resultActiveRentals = mysqli_query($conn, $queryActiveRentals);
+    $totalActiveRentals = mysqli_fetch_assoc($resultActiveRentals)['total'];
+
+
+    // Menghitung transaksi Completed
     $queryCompleted = "SELECT
             (SELECT COUNT(*) FROM pembelian WHERE status = 'done')
             +
@@ -38,8 +49,11 @@
     $totalCompleted = mysqli_fetch_assoc($resultCompleted)['total'];
 
     // Mengambil 5 transaksi pembelian terbaru
-    $queryPembelianTerbaru = "SELECT p.id_pembelian AS id_transaksi, pg.nama AS nama_pelanggan, 
-                              GROUP_CONCAT(k.nama SEPARATOR ', ') AS kendaraan, 'Purchase' AS tipe, p.status, p.tanggal_beli AS tanggal
+    $queryPembelianTerbaru = "SELECT 
+                              CONCAT('BUY-', p.id_pembelian) AS id_transaksi,
+                              pg.nama AS nama_pelanggan,
+                              GROUP_CONCAT(k.nama SEPARATOR ', ') AS kendaraan,
+                              'Purchase' AS tipe, p.status, p.tanggal_beli AS tanggal
                               FROM pembelian p
                               JOIN pengguna pg
                                 ON p.id_pengguna = pg.id_pengguna
@@ -51,8 +65,11 @@
     ";
 
     // Mengambil 5 transaksi penyewaan terbaru
-    $queryPenyewaanTerbaru = "SELECT s.id_penyewaan AS id_transaksi, pg.nama AS nama_pelanggan, GROUP_CONCAT(k.nama SEPARATOR ', ') AS kendaraan, 'Rental' AS tipe,
-                              s.status, s.tanggal_sewa AS tanggal
+    $queryPenyewaanTerbaru = "SELECT 
+                              CONCAT('RENT-', s.id_penyewaan) AS id_transaksi,
+                              pg.nama AS nama_pelanggan,
+                              GROUP_CONCAT(k.nama SEPARATOR ', ') AS kendaraan,
+                              'Rental' AS tipe, s.status, s.tanggal_sewa AS tanggal
                               FROM penyewaan s
                               JOIN pengguna pg
                                 ON s.id_pengguna = pg.id_pengguna
@@ -87,9 +104,9 @@
     echo json_encode([
         'success' => true,
         'statistics' => [
-            'total_purchases' => (int) $totalPembelian,
-            'total_rentals' => (int) $totalPenyewaan,
             'total_processing' => (int) $totalProcessing,
+            'total_shipped' => (int) $totalShipped,
+            'total_active_rentals' => (int) $totalActiveRentals,
             'total_completed' => (int) $totalCompleted
         ],
         'transactions' => $transaksi
