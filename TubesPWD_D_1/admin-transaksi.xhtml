@@ -1,0 +1,165 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="pageTitle">Admin Transaksi - Cache-Carry-Co.</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" type="text/css" href="css/admin-dashboard.css" />
+  <link rel="stylesheet" type="text/css" href="css/admin-transaksi.css" />
+</head>
+
+<body>
+  
+    <div id="admin-transaksi">
+
+        <!-- SIDEBAR -->
+        <div id="sidebar">
+            <div class="sidebar-logo">
+                <img src="../TubesPWD_D_1/images/Logo.svg" alt="logo" />
+                <h2>CACHE CARRY CO.</h2>
+            </div>
+
+            <div class="sidebar-menu">
+                <a href="admin-dashboard.xhtml" id="menu-dashboard" class="menu-link">
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="admin-kendaraan.xhtml" id="menu-vehicles" class="menu-link">
+                    <span>Vehicles</span>
+                </a>
+
+                <a href="admin-transaksi.xhtml" id="menu-transactions" class="menu-link active">
+                    <span>Transactions</span>
+                </a>
+
+                <button type="button" id="sign-out-button">
+                    Sign Out
+                </button>      
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div id="main-content">
+
+            <!-- HEADER -->
+            <div class="main-header">
+                <div class="header-title">
+                    <h1>Transactions</h1>
+                </div>
+            </div>
+
+            <!-- BAGIAN TRANKSAKSI -->
+            <div id="container-transactions">
+            
+                <!-- Judul diatas tabel -->
+                <div class="section-heading">
+                    <div>
+                        <h2>Transactions Management</h2>
+                        <p>Manage and Monitor All Customer Transactions</p>
+                    </div>
+                </div>
+
+                <!-- search & sort -->
+                <div id="section-search-sort">
+                    <div id="searchBar-transaction">
+                        <img src="../TubesPWD_D_1/images/Search.svg" alt="Search Icon" class="searchIcon" />
+                        <input type="text" name="transactionSearch" id="transaction-search" placeholder="Find transaction to view..."/>
+                    </div>
+
+                    <div id="sort-data">
+                        <span class="sort-label">Sort</span>
+                        <select name="sorting" id="sorting-select">
+                            <option value="type" selected = "selected" id="type">Type</option>
+                            <option value="status" id="status">Status</option>
+                            <option value="date-asc" id="date-asc">Date (Oldest)</option>
+                            <option value="date-desc" id="date-desc">Date (Newest)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tabel data transaksi -->
+                <div class="table-container">
+                    <div id="transaction-table-head">
+                        <h3>Transaction List</h3>
+                    </div>
+
+                    <div id="transaction-table-wrapper">
+                        <table id="transaction-table">
+                            <thead>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>Customer</th>
+                                    <th>Vehicle</th>
+                                    <th>Type</th>
+                                    <th>Details</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="data-transaction">
+                                <!-- Data transaksi dari database akan ditampilkan di sini -->
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- TRANSACTION DETAIL POP UP -->
+                    <div id="transaction-detail-modal">
+                        <div id="transaction-detail-content">
+
+                            <div id="transaction-detail-header">
+                                <h2>Transaction Details</h2>
+                                <button type="button" id="close-detail-modal">&times;</button>
+                            </div>
+
+                            <div id="detail-vehicle-image-container">
+                                <img src="../TubesPWD_D_1/images/Kendaraan Darat/Ariel Nomad.svg" alt="Vehicle Image" id="detail-vehicle-image" />
+                            </div>
+
+                            <div id="detail-vehicle-information">
+                                <h3 id="detail-vehicle-name">Vehicle Name</h3>
+                                <p id="detail-vehicle-price">Vehicle Price</p>
+                            </div>
+
+                            <div id="detail-transaction-information">
+                                <div class="detail-information-item">
+                                    <span>Transaction ID</span>
+                                    <p id="detail-transaction-id">-</p>
+                                </div>
+
+                                <div class="detail-information-item">
+                                    <span>Delivery Address</span>
+                                    <p id="detail-transaction-address">-</p>
+                                </div>
+
+                                <div class="detail-information-item">
+                                    <span>Transaction Date</span>
+                                    <p id="detail-transaction-date">-</p>
+                                </div>
+
+                                <div class="detail-information-item">
+                                    <span>Status</span>
+                                    <p id="detail-transaction-status">-</p>
+                                </div>
+                            </div>
+
+                            <div id="transaction-detail-footer">
+                                <button type="button" id="close-detail-button">Close</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+  <script type="text/javascript" src="js/admin-dashboard.js"></script>
+  <script type="text/javascript" src="js/admin-transaksi.js"></script>
+</body>
+
+</html>
+
+        
