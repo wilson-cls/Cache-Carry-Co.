@@ -1,0 +1,97 @@
+<?php
+    require_once __DIR__ . '/admin-guard.php';
+
+    header('Content-Type: application/json; charset=utf-8');
+
+    // Menghitung total pembelian
+    $queryPembelian = "SELECT COUNT(*) AS total FROM pembelian";
+
+    $resultPembelian = mysqli_query($conn, $queryPembelian);
+    $totalPembelian = mysqli_fetch_assoc($resultPembelian)['total'];
+
+    // Menghitung total penyewaan
+    $queryPenyewaan = "SELECT COUNT(*) AS total FROM penyewaan";
+
+    $resultPenyewaan = mysqli_query($conn, $queryPenyewaan);
+    $totalPenyewaan = mysqli_fetch_assoc($resultPenyewaan)['total'];
+
+    // Menghitung transaksi yang sedang diproses
+    $queryProcessing = "SELECT
+            (SELECT COUNT(*) FROM pembelian WHERE status = 'processed')
+            +
+            (SELECT COUNT(*) FROM penyewaan WHERE status = 'processed')
+            AS total
+    ";
+
+    $resultProcessing = mysqli_query($conn, $queryProcessing);
+    $totalProcessing = mysqli_fetch_assoc($resultProcessing)['total'];
+
+    // Menghitung transaksi yang selesai
+    $queryCompleted = "SELECT
+            (SELECT COUNT(*) FROM pembelian WHERE status = 'done')
+            +
+            (SELECT COUNT(*) FROM penyewaan WHERE status = 'done')
+            AS total
+    ";
+
+    $resultCompleted = mysqli_query($conn, $queryCompleted);
+    $totalCompleted = mysqli_fetch_assoc($resultCompleted)['total'];
+
+    // Mengambil 5 transaksi pembelian terbaru
+    $queryPembelianTerbaru = "SELECT p.id_pembelian AS id_transaksi, pg.nama AS nama_pelanggan, 
+                              GROUP_CONCAT(k.nama SEPARATOR ', ') AS kendaraan, 'Purchase' AS tipe, p.status, p.tanggal_beli AS tanggal
+                              FROM pembelian p
+                              JOIN pengguna pg
+                                ON p.id_pengguna = pg.id_pengguna
+                              JOIN detail_pembelian dp
+                                ON p.id_pembelian = dp.id_pembelian
+                              JOIN kendaraan k
+                                ON dp.id_kendaraan = k.id_kendaraan
+                              GROUP BY p.id_pembelian
+    ";
+
+    // Mengambil 5 transaksi penyewaan terbaru
+    $queryPenyewaanTerbaru = "SELECT s.id_penyewaan AS id_transaksi, pg.nama AS nama_pelanggan, GROUP_CONCAT(k.nama SEPARATOR ', ') AS kendaraan, 'Rental' AS tipe,
+                              s.status, s.tanggal_sewa AS tanggal
+                              FROM penyewaan s
+                              JOIN pengguna pg
+                                ON s.id_pengguna = pg.id_pengguna
+                             JOIN detail_penyewaan ds
+                                ON s.id_penyewaan = ds.id_penyewaan
+                             JOIN kendaraan k
+                                ON ds.id_kendaraan = k.id_kendaraan
+                             GROUP BY s.id_penyewaan
+    ";
+
+    // Menggabungkan kedua jenis transaksi
+    $queryTransaksi = "($queryPembelianTerbaru) UNION ALL ($queryPenyewaanTerbaru) ORDER BY tanggal DESC LIMIT 5";
+
+    $resultTransaksi = mysqli_query($conn, $queryTransaksi);
+
+    if (!$resultTransaksi) {
+        http_response_code(500);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Failed to retrieve recent transactions.'
+        ]);
+        exit;
+    }
+
+    $transaksi = [];
+
+    while ($row = mysqli_fetch_assoc($resultTransaksi)) {
+        $transaksi[] = $row;
+    }
+
+    // Mengirim seluruh data dashboard
+    echo json_encode([
+        'success' => true,
+        'statistics' => [
+            'total_purchases' => (int) $totalPembelian,
+            'total_rentals' => (int) $totalPenyewaan,
+            'total_processing' => (int) $totalProcessing,
+            'total_completed' => (int) $totalCompleted
+        ],
+        'transactions' => $transaksi
+    ]);
+?>
