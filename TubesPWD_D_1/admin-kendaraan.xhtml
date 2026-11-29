@@ -1,0 +1,177 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <!-- buka jalur koneksi lebih awal ke server Google Fonts sebelum file font-nya diunduh -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <!-- mengunduh file font Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title id="pageTitle">Vehicles Management - Cache-Carry-Co.</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" type="text/css" href="css/admin-dashboard.css" />
+    <link rel="stylesheet" type="text/css" href="css/admin-kendaraan.css" />
+</head>
+
+<body>
+
+    <div id="admin-dashboard">
+
+        <!-- SIDEBAR -->
+        <div id="sidebar">
+
+            <div class="sidebar-logo">
+                <img src="../TubesPWD_D_1/images/Logo.svg" alt="logo" />
+                <h2>Cache-Carry-Co.</h2>
+            </div>
+
+            <div class="sidebar-menu">
+                <a href="admin-dashboard.xhtml" id="menu-dashboard" class="menu-link">
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="admin-kendaraan.xhtml" id="menu-vehicles" class="menu-link active">
+                    <span>Vehicles</span>
+                </a>
+
+                <a href="admin-transaksi.xhtml" id="menu-transactions" class="menu-link">
+                    <span>Transactions</span>
+                </a>
+
+                <button type="button" id="sign-out-button">
+                    Sign Out
+                </button>
+            </div>
+
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div id="main-content">
+
+            <!-- HEADER -->
+            <div class="main-header">
+                <div class="header-title">
+                    <h1>Vehicles</h1>
+                    <p>Manage marketplace fleet inventory</p>
+                </div>
+
+                <div class="admin-info">
+                    <button type="button" id="btn-open-add" class="btn-add-vehicle">+ Add Vehicle</button>
+                    <div class="admin-avatar">
+                        <span id="admin-initial">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- message status -->
+            <div id="vehicle-feedback" class="feedback-box hidden"></div>
+
+            <!-- empty container for vehicle cards-->
+            <div id="vehicle-list">
+                <!-- <p class="loading-message">Loading vehicles...</p> -->
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- create & edit vehicle -->
+    <div id="vehicle-form-modal" class="modal-backdrop hidden">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2 id="form-heading">Add Vehicle</h2>
+                <button type="button" id="close-modal-btn" class="close-btn">&times;</button>
+            </div>
+
+            <form id="vehicle-form" method="post" enctype="multipart/form-data">
+                <input type="hidden" id="edit-vehicle-id" name="id_kendaraan" value="" />
+
+                <div class="input-group">
+                    <label for="input-name">Name</label>
+                    <input type="text" id="input-name" name="nama" />
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="input-brand">Brand</label>
+                        <input type="text" id="input-brand" name="merek" />
+                    </div>
+
+                    <div class="input-group">
+                        <label for="input-category">Category</label>
+                        <select id="input-category" name="id_kategori">
+                            <option value="">-- Choose Category --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="input-capacity">Passenger Capacity</label>
+                        <input type="text" id="input-capacity" name="kapasitas_penumpang" />
+                    </div>
+
+                    <div class="input-group">
+                        <label for="input-speed">Top Speed</label>
+                        <input type="text" id="input-speed" name="kecepatan" />
+                    </div>
+
+                    <div class="input-group">
+                        <label for="input-year">Year</label>
+                        <input type="text" id="input-year" name="tahun" />
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="input-description">Description</label>
+                    <textarea id="input-description" name="deskripsi" rows="3"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="input-photo">Vehicle Photo</label>
+                    <input type="file" id="input-photo" name="foto" accept="image/*" />
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="input-buy-price">Buy Price</label>
+                        <input type="text" id="input-buy-price" name="harga_jual" />
+                    </div>
+
+                    <div class="input-group">
+                        <label for="input-rent-price">Rent Price</label>
+                        <input type="text" id="input-rent-price" name="harga_sewa" />
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="input-buy-stock">Buy Stock</label>
+                        <input type="text" id="input-buy-stock" name="stok_jual" />
+                    </div>
+
+                    <div class="input-group">
+                        <label for="input-rent-stock">Rent Stock</label>
+                        <input type="text" id="input-rent-stock" name="stok_sewa" />
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="cancel-form-btn" class="cancel-btn">Cancel</button>
+                    <button type="submit" id="save-vehicle-btn" class="save-btn">Save Vehicle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-notification" class="toast-box hidden"></div>
+
+    <script type="text/javascript" src="js/script.js"></script>
+    <script type="text/javascript" src="js/admin-dashboard.js"></script>
+    <script type="text/javascript" src="js/admin-kendaraan.js"></script>
+</body>
+
+</html>
