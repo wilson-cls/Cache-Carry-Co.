@@ -30,6 +30,33 @@ let selectedTransactionId = "";
 let requestCounter = 0;
 let searchTimer = null;
 
+let toastTimer = null;
+
+function showNotification(message, type = "success") {
+    const toast = document.getElementById("transaction-toast");
+    const toastMessage = document.getElementById("transaction-toast-message");
+
+    if (!toast || !toastMessage) {
+        console.error(message);
+        return;
+    }
+
+    clearTimeout(toastTimer);
+
+    toast.classList.remove("toast-error");
+
+    if (type === "error") {
+        toast.classList.add("toast-error");
+    }
+
+    toastMessage.textContent = message;
+    toast.classList.remove("hidden");
+
+    toastTimer = setTimeout(function() {
+        toast.classList.add("hidden");
+    }, 2500);
+}
+
 function buatStatusBadge(status) {
     const statusSpan = document.createElement("span");
 
@@ -381,7 +408,7 @@ if (saveStatusButton) {
     saveStatusButton.addEventListener("click", async function() {
 
         if (!selectedTransactionId) {
-            alert("Transaction ID not found.");
+            showNotification("Transaction ID not found.", "error");
             return;
         }
 
@@ -421,7 +448,7 @@ if (saveStatusButton) {
                 );
             }
 
-            alert("Transaction status updated successfully.");
+            showNotification("Transaction status updated successfully.");
 
             closeEditTransactionModal();
 
@@ -430,7 +457,7 @@ if (saveStatusButton) {
 
         } catch (error) {
             console.error("Update error:", error);
-            alert(error.message);
+            showNotification(error.message, "error");
 
         } finally {
             saveStatusButton.disabled = false;

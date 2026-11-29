@@ -77,9 +77,9 @@ body{
 
 .toast-box {
     position: fixed;
-    top: 50%;
+    bottom: 50px;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%);
     z-index: 2000;
     max-width: 360px;
     padding: 14px 22px;
