@@ -15,11 +15,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     var toastTimer = null;
 
-    // Mapping id_kategori agar selaras dengan data kategori di database
+    // mapping id_kategori
     var CATEGORIES = [
-        { id: 1, name: "Land" },
-        { id: 2, name: "Air" },
-        { id: 3, name: "Sea" }
+        { id: 1, name: "Air" },
+        { id: 2, name: "Sea" },
+        { id: 3, name: "Land" }
     ];
 
     initCategoryOptions();
