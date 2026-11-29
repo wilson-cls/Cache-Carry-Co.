@@ -1,5 +1,9 @@
 document.addEventListener("DOMContentLoaded", function () {
-    var API_URL = "../TubesPWD_D_1/admin-kendaraan.php";
+    var API_URL = "adminKendaraan.php";
+    
+    // elemen search
+    var searchInput = document.getElementById("search-vehicle");
+    var allVehicles = [];
 
     // elemen DOM utama untuk daftar card, notifikasi, dan modal form
     var vehicleList = document.getElementById("vehicle-list");
@@ -142,22 +146,31 @@ document.addEventListener("DOMContentLoaded", function () {
         var xhr = new XMLHttpRequest();
         xhr.open("POST", API_URL, true);
         xhr.onreadystatechange = function () {
-            if (xhr.readyState === 4 && xhr.status === 200) {
-                try {
-                    // BE return JSON: { success: bool, message?: string }
-                    var res = JSON.parse(xhr.responseText);
-                    if (res.success) {
-                        var msg = actionName === "update"
-                            ? "Vehicle updated successfully"
-                            : "Vehicle added successfully";
-                        closeModal();
-                        loadVehicles();
-                        showToast(msg, false);
-                    } else {
-                        showToast(res.message || "Failed to save vehicle.", true);
+            if (xhr.readyState === 4) {
+                console.log("HTTP Status:", xhr.status);
+                console.log("Server Response:", xhr.responseText);
+
+                if (xhr.status === 200) {
+                    try {
+                        var res = JSON.parse(xhr.responseText);
+
+                        if (res.success) {
+                            var msg = actionName === "update"
+                                ? "Vehicle updated successfully"
+                                : "Vehicle added successfully";
+
+                            closeModal();
+                            loadVehicles();
+                            showToast(msg, false);
+                        } else {
+                            showToast(res.message || "Failed to save vehicle.", true);
+                        }
+                    } catch (err) {
+                        showToast("Invalid server response.", true);
+                        console.error(err);
                     }
-                } catch (err) {
-                    showToast("Invalid server response.", true);
+                } else {
+                    showToast("Failed to save vehicle. HTTP " + xhr.status, true);
                 }
             }
         };
@@ -195,13 +208,29 @@ document.addEventListener("DOMContentLoaded", function () {
                     if (res.admin_initial && initialEl) {
                         initialEl.textContent = res.admin_initial;
                     }
-                    renderVehicles(res.data || []);
+                    allVehicles = res.data || [];
+                    renderVehicles(allVehicles);
                 } catch (err) {
                     vehicleList.innerHTML = '<p class="empty-message">Failed to load vehicles.</p>';
                 }
             }
         };
         xhr.send();
+    }
+
+    if (searchInput) {
+        searchInput.oninput = function () {
+            var keyword = searchInput.value.toLowerCase().trim();
+
+            var filteredVehicles = allVehicles.filter(function (v) {
+                var nama = (v.nama || "").toLowerCase();
+                var merek = (v.merek || "").toLowerCase();
+
+                return nama.includes(keyword) || merek.includes(keyword);
+            });
+
+            renderVehicles(filteredVehicles);
+        };
     }
 
     // vehicle card
@@ -276,7 +305,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 var deleteBtn = card.querySelector(".delete-btn");
                 if (deleteBtn) {
                     deleteBtn.onclick = function () {
-                        deleteVehicle(v.id_kendaraan);
+                        var confirmation = confirm(
+                            "Are you sure you want to delete this vehicle?"
+                        );
+
+                        if (confirmation) {
+                            deleteVehicle(v.id_kendaraan);
+                        }
                     };
                 }
 
@@ -311,3 +346,13 @@ document.addEventListener("DOMContentLoaded", function () {
         xhr.send(formData);
     }
 });
+
+const btnSignOut = document.querySelector("#sign-out-button");
+// Logout admin
+if (btnSignOut) {
+    btnSignOut.addEventListener("click", function() {
+        if (confirm("Are you sure you want to sign out?")) {
+            window.location.href = "logout.php";
+        }
+    });
+}

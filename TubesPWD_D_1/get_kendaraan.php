@@ -6,8 +6,9 @@
     // Mengambil 5 kendaraan terbaru
     $query = mysqli_query($conn,
         "SELECT id_kendaraan, nama, merek, tahun, foto,
-                harga_jual, harga_sewa 
+                harga_jual, harga_sewa, status_kendaraan
         FROM kendaraan
+        WHERE status_kendaraan = 'aktif'
         ORDER BY tahun DESC
         LIMIT 5"
     );

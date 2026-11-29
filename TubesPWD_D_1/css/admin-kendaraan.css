@@ -360,3 +360,28 @@ body{
     font-weight: 700;
     cursor: pointer;
 }
+
+#searchBar-vehicle{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    max-width: 500px;
+    height: 40px; 
+    background-color: #1E1E1E;
+    border: 0.8px solid #383838;
+    border-radius: 12px;
+    padding: 5px 16px;
+    box-sizing: border-box;
+    margin-bottom: 24px;
+}
+
+#searchBar-vehicle input{
+    background: transparent;
+    border: none;
+    color: #F3F3F3;
+    width: 100%;
+    outline: none;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 13px;
+}

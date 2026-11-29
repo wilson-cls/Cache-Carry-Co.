@@ -8,21 +8,20 @@
     $q = isset($_GET['q']) ? mysqli_real_escape_string($conn, trim($_GET['q'])) : "";
 
     // Filter data
+    $sql = "SELECT * FROM kendaraan WHERE status_kendaraan = 'aktif'";
     if($kategori == "1") {
-        $sql = "SELECT * FROM kendaraan WHERE id_kategori = 1";
+        $sql .= " AND id_kategori = 1";
     } else if($kategori == "2") {
-        $sql = "SELECT * FROM kendaraan WHERE id_kategori = 2";
+        $sql .= " AND id_kategori = 2";
     } else if ($kategori == "3") {
-        $sql = "SELECT * FROM kendaraan WHERE id_kategori = 3";
+        $sql .= " AND id_kategori = 3";
     } else if ($kategori == "1,2") {
-        $sql = "SELECT * FROM kendaraan WHERE (id_kategori = 1 OR id_kategori = 2)";
+        $sql .= " AND (id_kategori = 1 OR id_kategori = 2)";
     } else if ($kategori == "1,3") {
-        $sql = "SELECT * FROM kendaraan WHERE (id_kategori = 1 OR id_kategori = 3)";
+        $sql .= " AND (id_kategori = 1 OR id_kategori = 3)";
     } else if ($kategori == "2,3") {
-        $sql = "SELECT * FROM kendaraan WHERE (id_kategori = 2 OR id_kategori = 3)";
-    } else {
-        $sql = "SELECT * FROM kendaraan WHERE 1=1";
-    }
+        $sql .= " AND (id_kategori = 2 OR id_kategori = 3)";
+    } 
 
     if($q !== "") {
         $sql .= " AND (nama LIKE '%$q%' OR merek LIKE '%$q%')";
