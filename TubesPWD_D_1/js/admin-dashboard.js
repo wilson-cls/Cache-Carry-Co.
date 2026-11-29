@@ -1,22 +1,13 @@
-// Elemen Dashboard Overview
 const totalPurchases = document.getElementById("total-purchases");
 const totalRentals = document.getElementById("total-rentals");
 const totalProcessing = document.getElementById("total-processing");
 const totalCompleted = document.getElementById("total-completed");
-
-// Elemen tabel transaksi
 const transactionList = document.getElementById("transaction-list");
-
-// Elemen navigasi sidebar
 const menuLinks = document.querySelectorAll("menu-link");
+const btnSignOut = document.querySelector("sign-out-button");
+const btnViewAll = document.querySelector("view-all");
 
-// Elemen tombol Sign Out
-const signOutButton = document.querySelector("sign-out-button");
-
-// Elemen tombol View All
-const viewAllButton = document.querySelector("view-all");
-
-
+// navigasi sideBar menu
 function navigateSidebar() {
 
     menuLinks.forEach(link => {link.addEventListener("click", function() {
@@ -25,5 +16,14 @@ function navigateSidebar() {
             });
             this.classList.add("active");
         });
+    });
+}
+
+// logout
+if(btnSignOut){
+    btnSignOut.addEventListener("click", function () {
+        if (confirm("Are you sure you want to sign out?")) {
+            window.location.href = "logout.php";
+        }
     });
 }
