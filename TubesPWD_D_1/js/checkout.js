@@ -114,14 +114,6 @@ document.addEventListener("DOMContentLoaded", function () {
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap contributors"
       }).addTo(checkoutMap);
-
-      checkoutMap.on("click", function (e) {
-        setPinpointLocation(
-          e.latlng.lat,
-          e.latlng.lng,
-          "Delivery pinpoint set on map. Drag the marker if you need to adjust."
-        );
-      });
     } catch (err) {
       console.error("Map init error:", err);
     }
@@ -170,10 +162,10 @@ document.addEventListener("DOMContentLoaded", function () {
             statusEl.className = "pinpoint-status is-error";
             if (error.code === error.PERMISSION_DENIED) {
               statusEl.textContent =
-                "Location permission denied. You can click directly on the map or continue without pinpoint.";
+                "Location permission denied. Please allow location access or continue without pinpoint.";
             } else if (error.code === error.POSITION_UNAVAILABLE) {
               statusEl.textContent =
-                "Device location is unavailable. You can click on the map or continue without pinpoint.";
+                "Device location is unavailable. You can continue without pinpoint.";
             } else {
               statusEl.textContent =
                 "Location request timed out. Please try again or continue without pinpoint.";
