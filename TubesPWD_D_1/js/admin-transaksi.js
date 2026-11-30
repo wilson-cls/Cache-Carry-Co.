@@ -228,9 +228,14 @@ async function tampilkanTransaksi(sort, q) {
         if (myRequest !== requestCounter) return;
 
         if (!response.ok || !result.success) {
-            throw new Error(
-                result.message || "Failed to fetch transactions."
-            );
+            throw new Error(result.message || "Failed to fetch transactions.");    
+        }
+
+        // Tampilkan inisial admin
+        var initialEl = document.getElementById("admin-initial");
+
+        if (result.admin_initial && initialEl) {
+            initialEl.textContent = result.admin_initial;
         }
 
         if (!dataTransaction) return;
@@ -513,4 +518,8 @@ if (btnSignOut) {
     });
 }
 
+var initialEl = document.getElementById("admin-initial");
 
+if (res.admin_initial && initialEl) {
+    initialEl.textContent = res.admin_initial;
+}
