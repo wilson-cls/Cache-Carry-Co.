@@ -85,9 +85,6 @@
     transition: all 0.3s ease;
 }
 
-
-/* KONDISI HOVER */
-
 #menu-dashboard:hover,
 #menu-vehicles:hover,
 #menu-users:hover,
@@ -96,9 +93,6 @@
     color: #FCA311;
     text-decoration: none;
 }
-
-
-/* KONDISI ACTIVE */
 
 #menu-dashboard.active,
 #menu-vehicles.active,
@@ -182,12 +176,12 @@
     color: #F3F3F3;
     font-size: 25px;
     font-weight: 700;
+    padding-bottom: 8px;
 }
 
 .header-title p{
     color: #A0A0A0;
-    font-size: 12px;
-    margin-top: 8px;
+    font-size: 14px;
 }
 
 .admin-info{
@@ -222,9 +216,6 @@
     font-size: 11px;
     margin-top: 5px;
 }
-
-
-/* DASHBOARD OVERVIEW */
 
 /* DASHBOARD OVERVIEW */
 
@@ -309,11 +300,12 @@
     color: #F3F3F3;
     font-size: 19px;
     font-weight: 700;
+    padding-bottom: 8px;
 }
 
 .section-heading p{
     color: #A0A0A0;
-    font-size: 12px;
+    font-size: 13px;
     margin-top: 7px;
 }
 
@@ -355,14 +347,12 @@
     color: #F3F3F3;
     font-size: 12px;
     font-weight: 600;
-
     padding: 16px 20px;
 }
 
 #recent-transactions td{
     color: #A0A0A0;
     font-size: 12px;
-
     padding: 17px 20px;
     border-bottom: 1px solid #414141;
 }
