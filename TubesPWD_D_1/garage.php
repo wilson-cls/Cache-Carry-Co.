@@ -23,6 +23,9 @@
         echo json_encode(['success' => false, 'message' => 'Unauthorized']);
         exit;
     }
+
+    $idPengguna = (int) $_SESSION['id_pengguna'];
+
     function formatImageUrl(?string $foto): string {
         if (!$foto) {
             return '';
@@ -39,7 +42,8 @@
         $timestamp = strtotime($datetime);
         return $timestamp ? date('d M Y, H:i', $timestamp) : $datetime;
     }
-    // FITUR BUY AGAIN & RENT AGAIN -> MASUK KE $_SESSION['cart']
+
+    // [DIUBAH] FITUR BUY AGAIN & RENT AGAIN -> MASUK KE TABEL `keranjang`
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $input = json_decode(file_get_contents('php://input'), true);
 
@@ -55,24 +59,20 @@
             echo json_encode(['success' => false, 'message' => 'Data kendaraan atau mode transaksi tidak valid.']);
             exit;
         }
+
         // Cek keberadaan kendaraan dan sisa stok di database
         $stmt = $db->prepare('SELECT id_kendaraan, nama, stok_jual, stok_sewa FROM kendaraan WHERE id_kendaraan = ?');
         $stmt->bind_param('i', $idKendaraan);
         $stmt->execute();
         $vehicle = $stmt->get_result()->fetch_assoc();
         $stmt->close();
+
         if (!$vehicle) {
             http_response_code(404);
             echo json_encode(['success' => false, 'message' => 'Kendaraan tidak ditemukan.']);
             exit;
         }
-        if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
-            $_SESSION['cart'] = [];
-        }
-        $targetUnits = 1;
-        if (isset($_SESSION['cart'][$idKendaraan]) && ($_SESSION['cart'][$idKendaraan]['mode'] ?? '') === $mode) {
-            $targetUnits = (int) $_SESSION['cart'][$idKendaraan]['units'] + 1;
-        }
+
         $availableStock = ($mode === 'buy') ? (int) $vehicle['stok_jual'] : (int) $vehicle['stok_sewa'];
         if ($availableStock < 1) {
             $labelMode = ($mode === 'buy') ? 'pembelian' : 'penyewaan';
@@ -82,6 +82,19 @@
             ]);
             exit;
         }
+
+        // Cek apakah kendaraan ini sudah ada di tabel `keranjang` milik user
+        $checkCartStmt = $db->prepare('SELECT id_keranjang, tipe, jumlah FROM keranjang WHERE id_pengguna = ? AND id_kendaraan = ?');
+        $checkCartStmt->bind_param('ii', $idPengguna, $idKendaraan);
+        $checkCartStmt->execute();
+        $existingCart = $checkCartStmt->get_result()->fetch_assoc();
+        $checkCartStmt->close();
+
+        $targetUnits = 1;
+        if ($existingCart && $existingCart['tipe'] === $mode) {
+            $targetUnits = (int) $existingCart['jumlah'] + 1;
+        }
+
         if ($targetUnits > $availableStock) {
             echo json_encode([
                 'success' => false,
@@ -90,13 +103,34 @@
             exit;
         }
 
-        // Simpan ke $_SESSION['cart'] 
-        $_SESSION['cart'][$idKendaraan] = [
-            'id'            => $idKendaraan,
-            'mode'          => $mode,
-            'units'         => $targetUnits,
-            'duration_days' => 1
-        ];
+        // Simpan atau perbarui ke tabel `keranjang`
+        if ($existingCart) {
+            $idKeranjang = (int) $existingCart['id_keranjang'];
+            if ($existingCart['tipe'] === $mode) {
+                $updateStmt = $db->prepare('UPDATE keranjang SET jumlah = ? WHERE id_keranjang = ?');
+                $updateStmt->bind_param('ii', $targetUnits, $idKeranjang);
+            } else {
+                $updateStmt = $db->prepare('UPDATE keranjang SET tipe = ?, jumlah = ?, jumlah_hari = 1 WHERE id_keranjang = ?');
+                $updateStmt->bind_param('sii', $mode, $targetUnits, $idKeranjang);
+            }
+            $ok = $updateStmt->execute();
+            $updateStmt->close();
+        } else {
+            $insertStmt = $db->prepare('INSERT INTO keranjang (id_pengguna, id_kendaraan, tipe, jumlah, jumlah_hari) VALUES (?, ?, ?, ?, 1)');
+            $insertStmt->bind_param('iisi', $idPengguna, $idKendaraan, $mode, $targetUnits);
+            $ok = $insertStmt->execute();
+            $insertStmt->close();
+        }
+
+        if (!$ok) {
+            http_response_code(500);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Gagal menambahkan kendaraan ke keranjang.'
+            ]);
+            exit;
+        }
+
         echo json_encode([
             'success'  => true,
             'message'  => 'Berhasil ditambahkan ke keranjang.',
@@ -106,7 +140,6 @@
     }
 
     // AMBIL DATA ORDERS, RENTALS, & HISTORY
-    $idPengguna = (int) $_SESSION['id_pengguna'];
     $category = $_GET['category'] ?? 'orders';
 
     $allowedCategories = ['orders', 'rentals', 'history'];
