@@ -1,7 +1,7 @@
 <?php
     header('Content-Type: application/json');
     require_once __DIR__ .'/guard.php';
-
+    $conn = mysqli_connect('localhost', 'root', '', 'cache_carry_co');
     $response = ['success' => false, 'message' => ''];
     if($_SERVER['REQUEST_METHOD'] !== 'POST'){
         $response['message'] = 'The request method is not valid';

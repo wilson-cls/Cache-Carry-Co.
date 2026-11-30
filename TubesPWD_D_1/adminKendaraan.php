@@ -1,4 +1,5 @@
 <?php
+    $conn = mysqli_connect('localhost', 'root', '', 'cache_carry_co');
     require_once __DIR__ . '/admin-guard.php';
 
     header('Content-Type: application/json; charset=utf');

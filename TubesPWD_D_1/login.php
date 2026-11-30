@@ -5,7 +5,7 @@
     }
 
     require_once __DIR__ . '/guard.php'; // Punya aheng
-
+    $conn = mysqli_connect('localhost', 'root', '', 'cache_carry_co');
     // Mengakses via metode POST
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         header('Location: ./login.xhtml');

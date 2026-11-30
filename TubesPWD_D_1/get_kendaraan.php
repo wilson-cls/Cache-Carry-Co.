@@ -1,6 +1,6 @@
 <?php 
     require_once "koneksi.php";
-
+    $conn = mysqli_connect('localhost', 'root', '', 'cache_carry_co');
     header('Content-Type: application/json; charset=utf-8');
 
     // Mengambil 5 kendaraan terbaru

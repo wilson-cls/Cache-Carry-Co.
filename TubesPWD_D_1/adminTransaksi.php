@@ -1,6 +1,6 @@
 <?php
     require_once __DIR__ . '/admin-guard.php';
-
+    $conn = mysqli_connect('localhost', 'root', '', 'cache_carry_co');
     header('Content-Type: application/json; charset=utf-8');
 
     // edit status transaksi
