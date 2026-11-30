@@ -283,6 +283,8 @@
 
 #checkoutPage .checkout-item-main > .item-info {
   width: auto;
+  align-self: start;
+  justify-content: flex-start;
   max-width: 100%;
   min-width: 0;
 }
