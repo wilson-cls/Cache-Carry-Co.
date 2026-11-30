@@ -40,34 +40,20 @@
 
 .header-title p{
     color: #A0A0A0;
-    font-size: 12px;
+    font-size: 14px;
     margin-top: 8px;
+}
+
+#sidebar .sidebar-logo h2{
+    color: #F3F3F3;
+    font-size: 14px;
+    font-weight: 650;
 }
 
 /* Container Transaksi */
 
 #container-transactions{
     margin-top: 35px;
-}
-
-.section-heading{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 30px;
-}
-
-.section-heading h2{
-    color: #F3F3F3;
-    font-size: 19px;
-    font-weight: 700;
-    padding-bottom: 12px;
-}
-
-.section-heading p{
-    color: #A0A0A0;
-    font-size: 15px;
-    margin-top: 8px;
 }
 
 #section-search-sort{
@@ -582,10 +568,8 @@
 
     max-width: 360px;
     padding: 14px 22px;
-
     border-radius: 20px;
     border: none;
-
     background-color: #1e1e1e;
     color: #fca311;
 
@@ -593,7 +577,6 @@
     font-weight: 500;
     font-family: 'Plus Jakarta Sans', sans-serif;
     text-align: center;
-
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
 }
 
