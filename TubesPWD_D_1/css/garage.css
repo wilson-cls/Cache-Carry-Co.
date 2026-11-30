@@ -153,6 +153,31 @@
     color: #FCA311;
 }
 
+.badge-processed{
+    background-color: #49351D;
+    color: #FFC36A;
+    border-color: #725126;
+}
+
+.badge-shipped{
+    background-color: #203849;
+    color: #83C9F2;
+    border-color: #315B76;
+}
+
+.badge-done{
+    background-color: #203B2B;
+    color: #83D69B;
+    border-color: #315C3E;
+}
+
+.badge-cancelled{
+    background-color: #472727;
+    color: #F18B8B;
+    border-color: #713B3B;
+}
+
+
 .price{
     font-size: 18px;
     font-weight: 600;

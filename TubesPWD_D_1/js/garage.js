@@ -66,6 +66,14 @@ document.addEventListener("DOMContentLoaded", function () {
             });
     }
 
+    function getStatusBadgeClass(status) {
+        const s = String(status || "").trim().toLowerCase();
+        if (s === "done") return "badge-done";
+        if (s === "shipped") return "badge-shipped";
+        if (s === "cancelled") return "badge-cancelled";
+        return "badge-processed";
+    }
+
     function renderCards(items) {
         if (!Array.isArray(items) || items.length === 0) {
             cardsContainer.innerHTML = '<p class="loading-text">No data.</p>';
@@ -85,16 +93,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 tagPillHtml = `<span class="tag-pill">${item.transaction_type}</span>`;
             }
 
+            // [DIUBAH] Ambil class warna sesuai status transaksi
+            const badgeClass = getStatusBadgeClass(item.status);
+
             let rightActionHtml = "";
             if (item.category === "orders") {
                 rightActionHtml = `
-                    <span class="badge badge-transit">${item.status}</span>
+                    <span class="badge ${badgeClass}">${item.status}</span>
                     <p class="price">${formatCurrency(item.price)}</p>
                     <button type="button" class="btn-garage">Track Order</button>
                 `;
             } else if (item.category === "rentals") {
                 rightActionHtml = `
-                    <span class="badge badge-gold">${item.status}</span>
+                    <span class="badge ${badgeClass}">${item.status}</span>
                     <p class="price">${formatCurrency(item.price)}</p>
                 `;
             } else if (item.category === "history") {
@@ -103,7 +114,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const mode = isBuy ? "buy" : "rent";
 
                 rightActionHtml = `
-                    <span class="badge badge-gold">${item.status}</span>
+                    <span class="badge ${badgeClass}">${item.status}</span>
                     <button type="button" class="btn-garage reorder-btn" data-id="${item.id_kendaraan}" data-mode="${mode}">${btnLabel}</button>
                 `;
             }
