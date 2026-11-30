@@ -369,6 +369,18 @@ ALTER TABLE `pembelian`
 --
 ALTER TABLE `penyewaan`
   ADD CONSTRAINT `penyewaan_ibfk_1` FOREIGN KEY (`id_pengguna`) REFERENCES `pengguna` (`id_pengguna`);
+
+--
+-- Untuk Geolocation
+--
+ALTER TABLE `pembelian`
+ADD COLUMN `latitude` DECIMAL(10, 7) NULL DEFAULT NULL AFTER `alamat_pengiriman`,
+ADD COLUMN `longitude` DECIMAL(10, 7) NULL DEFAULT NULL AFTER `latitude`;
+
+ALTER TABLE `penyewaan`
+ADD COLUMN `latitude` DECIMAL(10, 7) NULL DEFAULT NULL AFTER `alamat_pengiriman`,
+ADD COLUMN `longitude` DECIMAL(10, 7) NULL DEFAULT NULL AFTER `latitude`;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

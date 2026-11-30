@@ -19,6 +19,12 @@ document.addEventListener("DOMContentLoaded", function () {
   var addressOptions = [];
   var selectedAddress = "";
 
+  // Menyimpan koordinat pinpoint pengiriman (opsional) & instance peta Leaflet
+  var selectedLat = null;
+  var selectedLng = null;
+  var checkoutMap = null;
+  var checkoutMarker = null;
+
   // Format angka menjadi mata uang Rupiah (tanpa desimal)
   function formatRupiah(amount) {
     var num = Math.max(0, Math.round(Number(amount || 0)));
@@ -29,6 +35,158 @@ document.addEventListener("DOMContentLoaded", function () {
   function getSelectedPaymentMethod() {
     var checked = document.querySelector('input[name="payment_method"]:checked');
     return checked ? checked.value : "";
+  }
+
+  // Perbarui koordinat pinpoint, marker peta, dan teks status
+  function setPinpointLocation(lat, lng, statusMessage, zoomLevel) {
+    selectedLat = Number(Number(lat).toFixed(7));
+    selectedLng = Number(Number(lng).toFixed(7));
+
+    var statusEl = document.getElementById("pinpointStatus");
+    var coordsEl = document.getElementById("pinpointCoords");
+
+    if (statusEl && statusMessage) {
+      statusEl.className = "pinpoint-status is-success";
+      statusEl.textContent = statusMessage;
+    }
+
+    if (coordsEl) {
+      coordsEl.innerHTML =
+        "Selected Coordinates: <strong>" +
+        selectedLat.toFixed(6) +
+        ", " +
+        selectedLng.toFixed(6) +
+        "</strong>";
+    }
+
+    if (checkoutMap) {
+      if (checkoutMarker) {
+        checkoutMarker.setLatLng([selectedLat, selectedLng]);
+      } else {
+        checkoutMarker = L.marker([selectedLat, selectedLng], {
+          draggable: true
+        }).addTo(checkoutMap);
+
+        checkoutMarker.on("dragend", function (e) {
+          var pos = e.target.getLatLng();
+          setPinpointLocation(
+            pos.lat,
+            pos.lng,
+            "Delivery pinpoint adjusted by dragging marker."
+          );
+        });
+      }
+
+      checkoutMarker
+        .bindPopup(
+          "<strong>Delivery Pinpoint</strong><br />" +
+            selectedLat.toFixed(5) +
+            ", " +
+            selectedLng.toFixed(5)
+        )
+        .openPopup();
+
+      if (zoomLevel) {
+        checkoutMap.setView([selectedLat, selectedLng], zoomLevel);
+      }
+    }
+  }
+
+  // Inisialisasi peta interaktif Leaflet untuk pinpoint alamat pengiriman
+  function initCheckoutMap() {
+    var mapEl = document.getElementById("checkout-map");
+    var statusEl = document.getElementById("pinpointStatus");
+    if (!mapEl) return;
+
+    if (typeof L === "undefined") {
+      if (statusEl) {
+        statusEl.className = "pinpoint-status is-error";
+        statusEl.textContent =
+          "Map library could not be loaded (offline). You can still place your order without pinpoint.";
+      }
+      return;
+    }
+
+    try {
+      checkoutMap = L.map("checkout-map").setView([-6.2088, 106.8456], 11);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(checkoutMap);
+
+      checkoutMap.on("click", function (e) {
+        setPinpointLocation(
+          e.latlng.lat,
+          e.latlng.lng,
+          "Delivery pinpoint set on map. Drag the marker if you need to adjust."
+        );
+      });
+    } catch (err) {
+      console.error("Map init error:", err);
+    }
+  }
+
+  // Event tombol "Use My Current Location" (HTML5 Geolocation)
+  var useCurrentLocationBtn = document.getElementById("useCurrentLocationBtn");
+  if (useCurrentLocationBtn) {
+    useCurrentLocationBtn.addEventListener("click", function () {
+      var statusEl = document.getElementById("pinpointStatus");
+
+      if (!navigator.geolocation) {
+        if (statusEl) {
+          statusEl.className = "pinpoint-status is-error";
+          statusEl.textContent = "Your browser does not support Geolocation.";
+        }
+        return;
+      }
+
+      var originalText = useCurrentLocationBtn.textContent;
+      useCurrentLocationBtn.disabled = true;
+      useCurrentLocationBtn.textContent = "Detecting GPS...";
+
+      if (statusEl) {
+        statusEl.className = "pinpoint-status";
+        statusEl.textContent = "Requesting GPS permission from your browser...";
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        function (position) {
+          useCurrentLocationBtn.disabled = false;
+          useCurrentLocationBtn.textContent = originalText;
+
+          setPinpointLocation(
+            position.coords.latitude,
+            position.coords.longitude,
+            "Current GPS location detected! Drag the pin if you need to adjust.",
+            15
+          );
+        },
+        function (error) {
+          useCurrentLocationBtn.disabled = false;
+          useCurrentLocationBtn.textContent = originalText;
+
+          if (statusEl) {
+            statusEl.className = "pinpoint-status is-error";
+            if (error.code === error.PERMISSION_DENIED) {
+              statusEl.textContent =
+                "Location permission denied. You can click directly on the map or continue without pinpoint.";
+            } else if (error.code === error.POSITION_UNAVAILABLE) {
+              statusEl.textContent =
+                "Device location is unavailable. You can click on the map or continue without pinpoint.";
+            } else {
+              statusEl.textContent =
+                "Location request timed out. Please try again or continue without pinpoint.";
+            }
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    });
   }
 
   // Ambil mode item ('rent' atau 'buy') dari parameter atau properti item
@@ -66,7 +224,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return Math.max(1, parseInt(raw, 10) || 1);
   }
 
-  // Hitung total harga item berdasarkan mode (rent: harga_sewa * unit * hari; buy: harga_jual * unit)
+  // Hitung total harga item berdasarkan mode (rent: harga_sewa * unit * hari; buy: harga_beli * unit)
   function hitungHargaItem(kendaraan, mode, units, days) {
     var resolvedMode = resolveItemMode(kendaraan, mode);
     var qty = resolveItemUnits(kendaraan, units);
@@ -603,6 +761,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Perbaikan: inisialisasi awal pilihan alamat (termasuk yang ada di localStorage) sebelum fetch selesai
   siapkanPilihanAlamat(null);
   renderAddressOptions();
+  initCheckoutMap();
 
   function loadVehicleFromBeliSewa(id, checkoutBaseData) {
     var detailUrl = BELI_SEWA_PHP_URL + "?id=" + encodeURIComponent(id);
@@ -701,7 +860,7 @@ document.addEventListener("DOMContentLoaded", function () {
       //ambil semua input tanggal dari kartu kendaraan sewa
       var rentalInputs = document.querySelectorAll(
         "#checkoutItemsContainer .rental-start-date"
-      )
+      );
 
       var rentalItems = [];
       var tanggalTidakValid = false;
@@ -740,6 +899,8 @@ document.addEventListener("DOMContentLoaded", function () {
         body: JSON.stringify({
           action: "place_order",
           alamat_pengiriman: selectedAddress,
+          latitude: selectedLat,
+          longitude: selectedLng,
           items: rentalItems
         })
       })

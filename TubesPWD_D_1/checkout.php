@@ -1,6 +1,6 @@
 <?php 
     require_once "koneksi.php";
-    $conn = mysqli_connect('localhost', 'root', '', 'cache_carry_co');
+
     header('Content-Type: application/json; charset=utf-8');
 
     function keluar($data, $code = 200) {
@@ -193,7 +193,18 @@
                 "success" => false,
                 "message" => "Shipping address is required"
             ], 400);
-        } 
+        }
+
+        // Ambil koordinat pinpoint pengiriman jika user mengisinya (opsional)
+        $latitude = (isset($data['latitude']) && is_numeric($data['latitude'])) ? (float) $data['latitude'] : null;
+        $longitude = (isset($data['longitude']) && is_numeric($data['longitude'])) ? (float) $data['longitude'] : null;
+
+        if ($latitude !== null && ($latitude < -90 || $latitude > 90)) {
+            $latitude = null;
+        }
+        if ($longitude !== null && ($longitude < -180 || $longitude > 180)) {
+            $longitude = null;
+        }
 
         // ambil tanggal setiap kendaraan dari js
         $tanggalItems = $data['items'] ?? [];
@@ -237,12 +248,12 @@
                 }
 
                 // insert ke tabel pembelian
-                $stmtPembelian = mysqli_prepare($conn, "INSERT INTO pembelian (id_pengguna, alamat_pengiriman, total_harga)
-                VALUES (?, ?, ?)");
+                $stmtPembelian = mysqli_prepare($conn, "INSERT INTO pembelian (id_pengguna, alamat_pengiriman, latitude, longitude, total_harga)
+                VALUES (?, ?, ?, ?, ?)");
 
                 $idPengguna = (int) $_SESSION['id_pengguna'];
 
-                mysqli_stmt_bind_param($stmtPembelian, "isi", $idPengguna, $alamat, $totalPembelian);
+                mysqli_stmt_bind_param($stmtPembelian, "isddi", $idPengguna, $alamat, $latitude, $longitude, $totalPembelian);
 
                 if (!mysqli_stmt_execute($stmtPembelian)) {
                     throw new Exception("Failed to create purchase record.");
@@ -352,18 +363,20 @@
                 $stmtPenyewaan = mysqli_prepare(
                     $conn,
                     "INSERT INTO penyewaan
-                    (id_pengguna, tanggal_mulai, alamat_pengiriman, total_harga)
-                    VALUES (?, ?, ?, ?)"
+                    (id_pengguna, tanggal_mulai, alamat_pengiriman, latitude, longitude, total_harga)
+                    VALUES (?, ?, ?, ?, ?, ?)"
                 );
 
                 $idPengguna = (int)$_SESSION['id_pengguna'];
 
                 mysqli_stmt_bind_param(
                     $stmtPenyewaan,
-                    "issi",
+                    "issddi",
                     $idPengguna,
                     $tanggalMulai,
                     $alamat,
+                    $latitude,
+                    $longitude,
                     $subtotal
                 );
 
