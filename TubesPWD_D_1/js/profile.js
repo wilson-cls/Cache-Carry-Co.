@@ -62,14 +62,14 @@ document.addEventListener("DOMContentLoaded", function () {
               <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end;">
 
                   <input
-                      type="password"
+                      type="text"
                       id="input-current-password"
                       placeholder="Current Password"
                       style="background: none; border: 1px solid white; color: #f3f3f3; padding: 4px 8px; border-radius: 15px; font-size: 13px; width: 160px;"
                   />
 
                   <input
-                      type="password"
+                      type="text"
                       id="input-password"
                       placeholder="New Password"
                       style="background: none; border: 1px solid white; color: #f3f3f3; padding: 4px 8px; border-radius: 15px; font-size: 13px; width: 160px;"
