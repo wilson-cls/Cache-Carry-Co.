@@ -10,6 +10,15 @@ Website dan seluruh konten di dalamnya **murni bersifat fiktif, hiburan, dan sim
 ---
 
 ##  Test Accounts
-Admin Account:
-User: admin
+##### Admin Account:
+User: admin<br>
 Pass: admin123
+
+##### User Accounts:
+User 1:<br>
+username: user<br>
+password: password
+
+User 2:<br>
+username: user2<br>
+password: password
