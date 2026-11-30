@@ -244,8 +244,8 @@ ALTER TABLE `keranjang`
 --
 
 ALTER TABLE `kendaraan`
-ADD `status_kendaraan` ENUM(`aktif`, `nonaktif`)
-NOT NULL DEFAULT `aktif`;
+ADD `status_kendaraan` ENUM('aktif', 'nonaktif')
+NOT NULL DEFAULT 'aktif';
 
 --
 -- Unique Key buat 'keranjang'
