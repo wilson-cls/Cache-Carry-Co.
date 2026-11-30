@@ -208,3 +208,159 @@
     color: #CCCCCC;
     font-size: 14px;
 }
+
+/* Map untuk Track Order dan Rental */
+.track-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+}
+
+.track-modal-card {
+    width: 100%;
+    max-width: 780px;
+    background-color: #2A2A2A;
+    border: 1px solid #383838;
+    border-radius: 16px;
+    padding: 22px;
+    color: #F3F3F3;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 92vh;
+    overflow-y: auto;
+}
+
+.track-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid #383838;
+    padding-bottom: 12px;
+}
+
+.track-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #FCA311;
+}
+
+.track-modal-subtitle {
+    margin: 4px 0 0 0;
+    font-size: 13px;
+    color: #CCCCCC;
+}
+
+.track-close-btn {
+    background-color: #1E1E1E;
+    color: #F3F3F3;
+    border: 1px solid #383838;
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.track-close-btn:hover {
+    border-color: #FCA311;
+    color: #FCA311;
+}
+
+.track-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.track-info-box {
+    background-color: #1E1E1E;
+    border: 1px solid #383838;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.track-info-label {
+    font-size: 11px;
+    color: #AAAAAA;
+}
+
+.track-info-box strong {
+    font-size: 13px;
+    color: #F3F3F3;
+}
+
+.track-no-pinpoint {
+    background-color: #49351D;
+    border: 1px solid #725126;
+    color: #FFC36A;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13px;
+}
+
+.track-map-wrapper {
+    position: relative;
+    width: 100%;
+    height: 340px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #383838;
+}
+
+.track-map-wrapper.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    border: none;
+    z-index: 10000;
+}
+
+#track-map {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.btn-full-map {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 1001;
+    background-color: #FCA311;
+    color: #141414;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.btn-full-map:hover {
+    background-color: #F3F3F3;
+}
+
+@media (max-width: 640px) {
+    .track-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .track-map-wrapper {
+        height: 260px;
+    }
+}

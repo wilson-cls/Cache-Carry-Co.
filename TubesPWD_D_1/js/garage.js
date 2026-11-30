@@ -3,10 +3,232 @@ document.addEventListener("DOMContentLoaded", function () {
     const cardsContainer = document.getElementById("cards-container");
 
     let currentCategory = "orders";
+    let trackMap = null;
+
+    // Titik Hub & Kecepatan Default per Kategori (Darat, Laut, Udara)
+    const CATEGORY_CONFIG = {
+        Darat: {
+            speedKmh: 60,
+            hubs: [
+                { name: "Jakarta Land Logistics Hub", lat: -6.1754, lng: 106.8272 },
+                { name: "Surabaya Land Fleet Depot", lat: -7.2575, lng: 112.7521 },
+                { name: "Yogyakarta Central Garage", lat: -7.7956, lng: 110.3695 }
+            ]
+        },
+        Laut: {
+            speedKmh: 35,
+            hubs: [
+                { name: "Tanjung Priok Maritime Port", lat: -6.1045, lng: 106.8806 },
+                { name: "Tanjung Perak Naval Dock", lat: -7.2008, lng: 112.7351 },
+                { name: "Makassar Sea Terminal", lat: -5.1135, lng: 119.4092 }
+            ]
+        },
+        Udara: {
+            speedKmh: 500,
+            hubs: [
+                { name: "Soekarno-Hatta Air Cargo Hub", lat: -6.1256, lng: 106.6559 },
+                { name: "Juanda Air Hangar", lat: -7.3798, lng: 112.7868 },
+                { name: "Ngurah Rai Aviation Base", lat: -8.7482, lng: 115.1672 }
+            ]
+        }
+    };
 
     function formatCurrency(amount){
         var angka = Math.max(0, Math.round(Number(amount) || 0));
         return 'IDR ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    // Hitung jarak lurus (km) antara dua koordinat menggunakan rumus Haversine
+    function hitungJarakKm(lat1, lng1, lat2, lng2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    }
+
+    // Cari hub terdekat sesuai kategori kendaraan
+    function pilihHubTerdekat(vehicleCategory, destLat, destLng) {
+        const cfg = CATEGORY_CONFIG[vehicleCategory] || CATEGORY_CONFIG.Darat;
+        let nearest = cfg.hubs[0];
+        let minDistance = hitungJarakKm(nearest.lat, nearest.lng, destLat, destLng);
+
+        for (let i = 1; i < cfg.hubs.length; i++) {
+            const dist = hitungJarakKm(cfg.hubs[i].lat, cfg.hubs[i].lng, destLat, destLng);
+            if (dist < minDistance) {
+                minDistance = dist;
+                nearest = cfg.hubs[i];
+            }
+        }
+
+        return {
+            hub: nearest,
+            distanceKm: minDistance,
+            speedKmh: cfg.speedKmh
+        };
+    }
+
+    // Format durasi ETA dari jarak & kecepatan default kategori (tanpa waktu loading tambahan)
+    function formatEta(distanceKm, speedKmh) {
+        const totalMinutes = Math.max(1, Math.round((distanceKm / speedKmh) * 60));
+        if (totalMinutes < 60) {
+            return totalMinutes + " min(s)";
+        }
+        const hours = Math.floor(totalMinutes / 60);
+        const mins = totalMinutes % 60;
+        if (hours < 24) {
+            return hours + " hr " + (mins > 0 ? mins + " min" : "");
+        }
+        const days = Math.floor(hours / 24);
+        const remHours = hours % 24;
+        return days + " day(s) " + (remHours > 0 ? remHours + " hr" : "");
+    }
+
+    // Buka modal Track Order / Track Rental
+    function openTrackModal(item) {
+        const modal = document.getElementById("trackModal");
+        const titleEl = document.getElementById("trackModalTitle");
+        const subtitleEl = document.getElementById("trackModalSubtitle");
+        const originEl = document.getElementById("trackOriginName");
+        const destCoordsEl = document.getElementById("trackDestCoords");
+        const distanceEl = document.getElementById("trackDistance");
+        const etaEl = document.getElementById("trackEta");
+        const noPinpointEl = document.getElementById("trackNoPinpointMsg");
+        const mapWrapperEl = document.getElementById("trackMapWrapper");
+        const fullMapBtn = document.getElementById("toggleFullMapBtn");
+
+        if (!modal) return;
+
+        // Pastikan mode Full Map selalu reset saat modal baru dibuka
+        if (mapWrapperEl) {
+            mapWrapperEl.classList.remove("is-fullscreen");
+        }
+        if (fullMapBtn) {
+            fullMapBtn.textContent = "Full Map";
+        }
+
+        const jenisLabel = item.category === "rentals" ? "Rental Tracking" : "Order Tracking";
+        const kategori = item.vehicle_category || "Darat";
+
+        titleEl.textContent = jenisLabel + " - " + item.name;
+        subtitleEl.textContent =
+            "Category: " + kategori +
+            " | Status: " + item.status +
+            " | Destination: " + (item.location || "-");
+
+        const hasPinpoint =
+            item.latitude !== null &&
+            item.longitude !== null &&
+            !isNaN(Number(item.latitude)) &&
+            !isNaN(Number(item.longitude));
+
+        if (!hasPinpoint) {
+            originEl.textContent = "-";
+            destCoordsEl.textContent = "Not set";
+            distanceEl.textContent = "-";
+            etaEl.textContent = "-";
+            noPinpointEl.style.display = "block";
+            mapWrapperEl.style.display = "none";
+            modal.style.display = "flex";
+            return;
+        }
+
+        const destLat = Number(item.latitude);
+        const destLng = Number(item.longitude);
+        const routeInfo = pilihHubTerdekat(kategori, destLat, destLng);
+
+        originEl.textContent = routeInfo.hub.name;
+        destCoordsEl.textContent = destLat.toFixed(5) + ", " + destLng.toFixed(5);
+        distanceEl.textContent = routeInfo.distanceKm.toFixed(2) + " km";
+        etaEl.textContent =
+            formatEta(routeInfo.distanceKm, routeInfo.speedKmh) +
+            " (" + routeInfo.speedKmh + " km/h)";
+
+        noPinpointEl.style.display = "none";
+        mapWrapperEl.style.display = "block";
+        modal.style.display = "flex";
+
+        if (typeof L === "undefined") {
+            noPinpointEl.textContent = "Map library could not be loaded (offline).";
+            noPinpointEl.style.display = "block";
+            mapWrapperEl.style.display = "none";
+            return;
+        }
+
+        if (trackMap) {
+            trackMap.remove();
+            trackMap = null;
+        }
+
+        setTimeout(function () {
+            trackMap = L.map("track-map");
+
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: "&copy; OpenStreetMap contributors"
+            }).addTo(trackMap);
+
+            const pointA = [routeInfo.hub.lat, routeInfo.hub.lng];
+            const pointB = [destLat, destLng];
+
+            L.marker(pointA)
+                .addTo(trackMap)
+                .bindPopup("<strong>Point A (Origin)</strong><br />" + routeInfo.hub.name);
+
+            L.marker(pointB)
+                .addTo(trackMap)
+                .bindPopup("<strong>Point B (Destination)</strong><br />" + (item.location || "Delivery Pinpoint"))
+                .openPopup();
+
+            // Garis tebal menghubungkan Titik A (Hub) ke Titik B (Pinpoint Pembeli)
+            const routeLine = L.polyline([pointA, pointB], {
+                color: "#FCA311",
+                weight: 6,
+                opacity: 0.95
+            }).addTo(trackMap);
+
+            trackMap.fitBounds(routeLine.getBounds(), { padding: [50, 50] });
+        }, 60);
+    }
+
+    // Event tutup modal & tombol Full Map
+    const closeTrackModalBtn = document.getElementById("closeTrackModalBtn");
+    const trackModal = document.getElementById("trackModal");
+    const toggleFullMapBtn = document.getElementById("toggleFullMapBtn");
+    const trackMapWrapper = document.getElementById("trackMapWrapper");
+
+    if (closeTrackModalBtn && trackModal) {
+        closeTrackModalBtn.addEventListener("click", function () {
+            if (trackMapWrapper) {
+                trackMapWrapper.classList.remove("is-fullscreen");
+            }
+            trackModal.style.display = "none";
+        });
+
+        trackModal.addEventListener("click", function (e) {
+            if (e.target === trackModal) {
+                if (trackMapWrapper) {
+                    trackMapWrapper.classList.remove("is-fullscreen");
+                }
+                trackModal.style.display = "none";
+            }
+        });
+    }
+
+    if (toggleFullMapBtn && trackMapWrapper) {
+        toggleFullMapBtn.addEventListener("click", function () {
+            const isFull = trackMapWrapper.classList.toggle("is-fullscreen");
+            toggleFullMapBtn.textContent = isFull ? "Exit Full Map" : "Full Map";
+            if (trackMap) {
+                setTimeout(function () {
+                    trackMap.invalidateSize();
+                }, 100);
+            }
+        });
     }
     
     // Fungsi Untuk order Ulang
@@ -101,12 +323,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 rightActionHtml = `
                     <span class="badge ${badgeClass}">${item.status}</span>
                     <p class="price">${formatCurrency(item.price)}</p>
-                    <button type="button" class="btn-garage">Track Order</button>
+                    <button type="button" class="btn-garage track-btn">Track Order</button>
                 `;
             } else if (item.category === "rentals") {
                 rightActionHtml = `
                     <span class="badge ${badgeClass}">${item.status}</span>
                     <p class="price">${formatCurrency(item.price)}</p>
+                    <button type="button" class="btn-garage track-btn">Track Rental</button>
                 `;
             } else if (item.category === "history") {
                 const isBuy = item.transaction_type === "Purchased";
@@ -135,6 +358,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     ${rightActionHtml}
                 </div>
             `;
+
+            // Pasang event klik tombol Track Order / Track Rental
+            const trackBtn = card.querySelector(".track-btn");
+            if (trackBtn) {
+                trackBtn.addEventListener("click", function () {
+                    openTrackModal(item);
+                });
+            }
 
             // Pasang event klik khusus tombol Buy Again / Rent Again
             const reorderBtn = card.querySelector(".reorder-btn");

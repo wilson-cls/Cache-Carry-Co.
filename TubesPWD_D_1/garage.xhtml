@@ -10,6 +10,7 @@
     <!-- mengunduh file font Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
 
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="../TubesPWD_D_1/css/style.css" />
     <link rel="stylesheet" href="../TubesPWD_D_1/css/garage.css" />
     <link rel="icon" type="image/svg+xml" href="../TubesPWD_D_1/images/Logo.svg" />
@@ -57,6 +58,47 @@
         
     </div>
 
+    <!-- Modal Track Order & Track Rental dengan Peta Geolocation -->
+    <div id="trackModal" class="track-modal-overlay" style="display: none;">
+        <div id="trackModalContent" class="track-modal-card">
+            <div class="track-modal-header">
+                <div>
+                    <h3 id="trackModalTitle">Track Delivery</h3>
+                    <p id="trackModalSubtitle" class="track-modal-subtitle"></p>
+                </div>
+                <button type="button" id="closeTrackModalBtn" class="track-close-btn">&#215;</button>
+            </div>
+
+            <div class="track-info-grid">
+                <div class="track-info-box">
+                    <span class="track-info-label">Origin Hub (Point A)</span>
+                    <strong id="trackOriginName">-</strong>
+                </div>
+                <div class="track-info-box">
+                    <span class="track-info-label">Destination Pinpoint (Point B)</span>
+                    <strong id="trackDestCoords">-</strong>
+                </div>
+                <div class="track-info-box">
+                    <span class="track-info-label">Straight Distance</span>
+                    <strong id="trackDistance">-</strong>
+                </div>
+                <div class="track-info-box">
+                    <span class="track-info-label">Estimated Arrival (ETA)</span>
+                    <strong id="trackEta">-</strong>
+                </div>
+            </div>
+
+            <div id="trackNoPinpointMsg" class="track-no-pinpoint" style="display: none;">
+                No GPS pinpoint location was saved for this order during checkout.
+            </div>
+
+            <div id="trackMapWrapper" class="track-map-wrapper">
+                <button type="button" id="toggleFullMapBtn" class="btn-full-map">Full Map</button>
+                <div id="track-map"></div>
+            </div>
+        </div>
+    </div>
+
     <div class="bottom">
         <div id="btm-header">
             <div id="logo">
@@ -81,6 +123,7 @@
                 </div>
         </div>
     </div>
+    <script type="text/javascript" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="../TubesPWD_D_1/js/script.js"></script>
     <script src="../TubesPWD_D_1/js/garage.js"></script> 
 </body>
