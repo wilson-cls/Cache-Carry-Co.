@@ -355,6 +355,52 @@
     background-color: #F3F3F3;
 }
 
+/* Pin Titik A (Asal) ke Titik B (Tujuan) */
+.custom-map-pin {
+    width: 28px;
+    height: 28px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.custom-map-pin span {
+    transform: rotate(45deg);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.pin-origin {
+    background-color: #FCA311;
+    color: #141414;
+}
+
+.pin-dest {
+    background-color: #EF4444;
+    color: #FFFFFF;
+}
+
+.leaflet-tooltip.pin-label {
+    background-color: #1E1E1E;
+    color: #F3F3F3;
+    border: 1px solid #FCA311;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.leaflet-tooltip.pin-label::before {
+    border-top-color: #FCA311;
+}
+
 @media (max-width: 640px) {
     .track-info-grid {
         grid-template-columns: 1fr;

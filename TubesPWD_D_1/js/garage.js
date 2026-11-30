@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let currentCategory = "orders";
     let trackMap = null;
+    let trackLayerGroup = null;
 
     // Titik Hub & Kecepatan Default per Kategori (Darat, Laut, Udara)
     const CATEGORY_CONFIG = {
@@ -36,6 +37,15 @@ document.addEventListener("DOMContentLoaded", function () {
     function formatCurrency(amount){
         var angka = Math.max(0, Math.round(Number(amount) || 0));
         return 'IDR ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    // Amankan teks agar valid saat disisipkan ke popup di dokumen XHTML
+    function escapeXml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
     }
 
     // Hitung jarak lurus (km) antara dua koordinat menggunakan rumus Haversine
@@ -88,7 +98,19 @@ document.addEventListener("DOMContentLoaded", function () {
         return days + " day(s) " + (remHours > 0 ? remHours + " hr" : "");
     }
 
-    // Buka modal Track Order / Track Rental
+    // Buat ikon pinpoint berbeda untuk Lokasi Pengantaran (A) dan Lokasi Tujuan (B)
+    function createPinIcon(letter, variantClass) {
+        return L.divIcon({
+            className: "",
+            html: '<div class="custom-map-pin ' + variantClass + '"><span>' + letter + "</span></div>",
+            iconSize: [28, 28],
+            iconAnchor: [14, 28],
+            popupAnchor: [0, -28],
+            tooltipAnchor: [0, -28]
+        });
+    }
+
+    // Buka modal Track Order & Track Rental
     function openTrackModal(item) {
         const modal = document.getElementById("trackModal");
         const titleEl = document.getElementById("trackModalTitle");
@@ -159,40 +181,72 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        if (trackMap) {
-            trackMap.remove();
-            trackMap = null;
-        }
-
+        // Gunakan ulang 1 instance peta dengan attribution valid XML agar marker & garis rute selalu ter-render
         setTimeout(function () {
-            trackMap = L.map("track-map");
-
-            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-                maxZoom: 19,
-                attribution: "&copy; OpenStreetMap contributors"
-            }).addTo(trackMap);
-
             const pointA = [routeInfo.hub.lat, routeInfo.hub.lng];
             const pointB = [destLat, destLng];
 
-            L.marker(pointA)
-                .addTo(trackMap)
-                .bindPopup("<strong>Point A (Origin)</strong><br />" + routeInfo.hub.name);
+            if (!trackMap) {
+                trackMap = L.map("track-map", {
+                    attributionControl: false
+                }).setView(pointB, 12);
 
-            L.marker(pointB)
-                .addTo(trackMap)
-                .bindPopup("<strong>Point B (Destination)</strong><br />" + (item.location || "Delivery Pinpoint"))
-                .openPopup();
+                L.control.attribution({
+                    prefix: "Leaflet"
+                }).addTo(trackMap);
 
-            // Garis tebal menghubungkan Titik A (Hub) ke Titik B (Pinpoint Pembeli)
-            const routeLine = L.polyline([pointA, pointB], {
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    maxZoom: 19,
+                    attribution: "© OpenStreetMap contributors"
+                }).addTo(trackMap);
+
+                trackLayerGroup = L.layerGroup().addTo(trackMap);
+            } else {
+                trackLayerGroup.clearLayers();
+                trackMap.setView(pointB, 12);
+            }
+
+            // Hitung ulang ukuran kontainer peta setelah modal tampil
+            trackMap.invalidateSize();
+
+            // Pinpoint A: Lokasi Pengantaran (Origin Hub)
+            L.marker(pointA, { icon: createPinIcon("A", "pin-origin") })
+                .addTo(trackLayerGroup)
+                .bindTooltip("Asal: " + routeInfo.hub.name, {
+                    permanent: true,
+                    direction: "top",
+                    className: "pin-label"
+                })
+                .bindPopup(
+                    "<strong>Titik A — Lokasi Pengantaran</strong><br />" +
+                    escapeXml(routeInfo.hub.name) + "<br />" +
+                    routeInfo.hub.lat.toFixed(5) + ", " + routeInfo.hub.lng.toFixed(5)
+                );
+
+            // Pinpoint B: Lokasi Tujuan (Pinpoint Pembeli)
+            L.marker(pointB, { icon: createPinIcon("B", "pin-dest") })
+                .addTo(trackLayerGroup)
+                .bindTooltip("Tujuan: " + (item.location || "Destination"), {
+                    permanent: true,
+                    direction: "top",
+                    className: "pin-label"
+                })
+                .bindPopup(
+                    "<strong>Titik B — Lokasi Tujuan</strong><br />" +
+                    escapeXml(item.location || "Delivery Pinpoint") + "<br />" +
+                    destLat.toFixed(5) + ", " + destLng.toFixed(5)
+                );
+
+            // Garis tebal menghubungkan Titik A (Pengantaran) ke Titik B (Tujuan)
+            L.polyline([pointA, pointB], {
                 color: "#FCA311",
                 weight: 6,
                 opacity: 0.95
-            }).addTo(trackMap);
+            }).addTo(trackLayerGroup);
 
-            trackMap.fitBounds(routeLine.getBounds(), { padding: [50, 50] });
-        }, 60);
+            const bounds = L.latLngBounds([pointA, pointB]);
+            trackMap.fitBounds(bounds, { padding: [65, 65], maxZoom: 15 });
+        }, 100);
     }
 
     // Event tutup modal & tombol Full Map
