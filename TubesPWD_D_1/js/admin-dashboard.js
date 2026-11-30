@@ -34,6 +34,13 @@ function loadDashboard() {
             throw new Error(result.message);
         }
 
+        // Menampilkan inisial admin
+        const initialEl = document.getElementById("admin-initial");
+
+        if (result.admin_initial && initialEl) {
+            initialEl.textContent = result.admin_initial;
+        }
+
         // Menampilkan statistik
         totalProcessing.textContent = result.statistics.total_processing;
         totalShipped.textContent = result.statistics.total_shipped;
