@@ -8,6 +8,119 @@ document.addEventListener("DOMContentLoaded", function () {
         var angka = Math.max(0, Math.round(Number(amount) || 0));
         return 'IDR ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
+
+    // Buka jendela pop-up Track Order & Track Rental menggunakan modul geolocation.js
+    function openTrackModal(item) {
+        const modal = document.getElementById("trackModal");
+        const titleEl = document.getElementById("trackModalTitle");
+        const subtitleEl = document.getElementById("trackModalSubtitle");
+        const originEl = document.getElementById("trackOriginName");
+        const destCoordsEl = document.getElementById("trackDestCoords");
+        const distanceEl = document.getElementById("trackDistance");
+        const etaEl = document.getElementById("trackEta");
+        const noPinpointEl = document.getElementById("trackNoPinpointMsg");
+        const mapWrapperEl = document.getElementById("trackMapWrapper");
+        const fullMapBtn = document.getElementById("toggleFullMapBtn");
+
+        if (!modal || !window.CacheCarryGeo) return;
+
+        // Pastikan mode Full Map selalu reset saat jendela pop-up baru dibuka
+        if (mapWrapperEl) {
+            mapWrapperEl.classList.remove("is-fullscreen");
+        }
+        if (fullMapBtn) {
+            fullMapBtn.textContent = "Full Map";
+        }
+
+        const jenisLabel = item.category === "rentals" ? "Rental Tracking" : "Order Tracking";
+        const kategori = item.vehicle_category || "Darat";
+
+        titleEl.textContent = jenisLabel + " - " + item.name;
+        subtitleEl.textContent =
+            "Category: " + kategori +
+            " | Status: " + item.status +
+            " | Destination: " + (item.location || "-");
+
+        const hasPinpoint =
+            item.latitude !== null &&
+            item.longitude !== null &&
+            !isNaN(Number(item.latitude)) &&
+            !isNaN(Number(item.longitude));
+
+        if (!hasPinpoint) {
+            originEl.textContent = "-";
+            destCoordsEl.textContent = "Not set";
+            distanceEl.textContent = "-";
+            etaEl.textContent = "-";
+            noPinpointEl.style.display = "block";
+            mapWrapperEl.style.display = "none";
+            modal.style.display = "flex";
+            return;
+        }
+
+        const destLat = Number(item.latitude);
+        const destLng = Number(item.longitude);
+        const routeInfo = window.CacheCarryGeo.pilihHubTerdekat(kategori, destLat, destLng);
+
+        originEl.textContent = routeInfo.hub.name;
+        destCoordsEl.textContent = destLat.toFixed(5) + ", " + destLng.toFixed(5);
+        distanceEl.textContent = routeInfo.distanceKm.toFixed(2) + " km";
+        etaEl.textContent =
+            window.CacheCarryGeo.formatEta(routeInfo.distanceKm, routeInfo.speedKmh) +
+            " (" + routeInfo.speedKmh + " km/h)";
+
+        noPinpointEl.style.display = "none";
+        mapWrapperEl.style.display = "block";
+        modal.style.display = "flex";
+
+        const mapReady = window.CacheCarryGeo.renderTrackingMap({
+            mapId: "track-map",
+            hub: routeInfo.hub,
+            destLat: destLat,
+            destLng: destLng,
+            destLabel: item.location || "Destination"
+        });
+
+        if (!mapReady) {
+            noPinpointEl.textContent = "Map library could not be loaded (offline).";
+            noPinpointEl.style.display = "block";
+            mapWrapperEl.style.display = "none";
+        }
+    }
+
+    // Event tutup jendela pop-up & tombol Full Map
+    const closeTrackModalBtn = document.getElementById("closeTrackModalBtn");
+    const trackModal = document.getElementById("trackModal");
+    const toggleFullMapBtn = document.getElementById("toggleFullMapBtn");
+    const trackMapWrapper = document.getElementById("trackMapWrapper");
+
+    if (closeTrackModalBtn && trackModal) {
+        closeTrackModalBtn.addEventListener("click", function () {
+            if (trackMapWrapper) {
+                trackMapWrapper.classList.remove("is-fullscreen");
+            }
+            trackModal.style.display = "none";
+        });
+
+        trackModal.addEventListener("click", function (e) {
+            if (e.target === trackModal) {
+                if (trackMapWrapper) {
+                    trackMapWrapper.classList.remove("is-fullscreen");
+                }
+                trackModal.style.display = "none";
+            }
+        });
+    }
+
+    if (toggleFullMapBtn && trackMapWrapper) {
+        toggleFullMapBtn.addEventListener("click", function () {
+            const isFull = trackMapWrapper.classList.toggle("is-fullscreen");
+            toggleFullMapBtn.textContent = isFull ? "Exit Full Map" : "Full Map";
+            if (window.CacheCarryGeo) {
+                window.CacheCarryGeo.invalidateTrackingMap();
+            }
+        });
+    }
     
     // Fungsi Untuk order Ulang
     function handleReorder(buttonEl, idKendaraan, mode) {
@@ -101,12 +214,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 rightActionHtml = `
                     <span class="badge ${badgeClass}">${item.status}</span>
                     <p class="price">${formatCurrency(item.price)}</p>
-                    <button type="button" class="btn-garage">Track Order</button>
+                    <button type="button" class="btn-garage track-btn">Track Order</button>
                 `;
             } else if (item.category === "rentals") {
                 rightActionHtml = `
                     <span class="badge ${badgeClass}">${item.status}</span>
                     <p class="price">${formatCurrency(item.price)}</p>
+                    <button type="button" class="btn-garage track-btn">Track Rental</button>
                 `;
             } else if (item.category === "history") {
                 const isBuy = item.transaction_type === "Purchased";
@@ -135,6 +249,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     ${rightActionHtml}
                 </div>
             `;
+
+            // Pasang event klik tombol Track Order / Track Rental
+            const trackBtn = card.querySelector(".track-btn");
+            if (trackBtn) {
+                trackBtn.addEventListener("click", function () {
+                    openTrackModal(item);
+                });
+            }
 
             // Pasang event klik khusus tombol Buy Again / Rent Again
             const reorderBtn = card.querySelector(".reorder-btn");

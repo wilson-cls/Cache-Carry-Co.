@@ -19,6 +19,10 @@ document.addEventListener("DOMContentLoaded", function () {
   var addressOptions = [];
   var selectedAddress = "";
 
+  // Menyimpan koordinat pinpoint pengiriman (opsional) dari modul geolocation.js
+  var selectedLat = null;
+  var selectedLng = null;
+
   // Format angka menjadi mata uang Rupiah (tanpa desimal)
   function formatRupiah(amount) {
     var num = Math.max(0, Math.round(Number(amount || 0)));
@@ -66,7 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return Math.max(1, parseInt(raw, 10) || 1);
   }
 
-  // Hitung total harga item berdasarkan mode (rent: harga_sewa * unit * hari; buy: harga_jual * unit)
+  // Hitung total harga item berdasarkan mode (rent: harga_sewa * unit * hari; buy: harga_beli * unit)
   function hitungHargaItem(kendaraan, mode, units, days) {
     var resolvedMode = resolveItemMode(kendaraan, mode);
     var qty = resolveItemUnits(kendaraan, units);
@@ -604,6 +608,20 @@ document.addEventListener("DOMContentLoaded", function () {
   siapkanPilihanAlamat(null);
   renderAddressOptions();
 
+  // Inisialisasi peta & tombol GPS dari modul geolocation.js
+  if (window.CacheCarryGeo) {
+    window.CacheCarryGeo.initCheckoutPinpoint({
+      mapId: "checkout-map",
+      btnId: "useCurrentLocationBtn",
+      statusId: "pinpointStatus",
+      coordsId: "pinpointCoords",
+      onChange: function (lat, lng) {
+        selectedLat = lat;
+        selectedLng = lng;
+      }
+    });
+  }
+
   function loadVehicleFromBeliSewa(id, checkoutBaseData) {
     var detailUrl = BELI_SEWA_PHP_URL + "?id=" + encodeURIComponent(id);
 
@@ -701,7 +719,7 @@ document.addEventListener("DOMContentLoaded", function () {
       //ambil semua input tanggal dari kartu kendaraan sewa
       var rentalInputs = document.querySelectorAll(
         "#checkoutItemsContainer .rental-start-date"
-      )
+      );
 
       var rentalItems = [];
       var tanggalTidakValid = false;
@@ -740,6 +758,8 @@ document.addEventListener("DOMContentLoaded", function () {
         body: JSON.stringify({
           action: "place_order",
           alamat_pengiriman: selectedAddress,
+          latitude: selectedLat,
+          longitude: selectedLng,
           items: rentalItems
         })
       })

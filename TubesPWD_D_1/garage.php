@@ -42,6 +42,14 @@
         $timestamp = strtotime($datetime);
         return $timestamp ? date('d M Y, H:i', $timestamp) : $datetime;
     }
+    function mapKategoriKendaraan($idKategori): string {
+        $map = [
+            1 => 'Udara',
+            2 => 'Laut',
+            3 => 'Darat'
+        ];
+        return $map[(int) $idKategori] ?? 'Darat';
+    }
 
     // [DIUBAH] FITUR BUY AGAIN & RENT AGAIN -> MASUK KE TABEL `keranjang`
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -154,10 +162,13 @@
                     p.id_pembelian AS order_id,
                     p.tanggal_beli AS raw_date,
                     p.alamat_pengiriman AS location,
+                    p.latitude,
+                    p.longitude,
                     p.status,
                     dp.jumlah,
                     dp.sub_total AS price,
                     k.id_kendaraan,
+                    k.id_kategori,
                     k.nama,
                     k.foto
                 FROM pembelian p
@@ -175,10 +186,13 @@
             $namaKendaraan = $row['nama'] . ((int)$row['jumlah'] > 1 ? ' (x' . (int)$row['jumlah'] . ')' : '');
             $results[] = [
                 'id_kendaraan'     => (int) $row['id_kendaraan'],
+                'vehicle_category' => mapKategoriKendaraan($row['id_kategori']),
                 'category'         => 'orders',
                 'transaction_type' => 'Purchased',
                 'name'             => $namaKendaraan,
                 'location'         => $row['location'],
+                'latitude'         => $row['latitude'] !== null ? (float) $row['latitude'] : null,
+                'longitude'        => $row['longitude'] !== null ? (float) $row['longitude'] : null,
                 'formatted_date'   => formatTanggal($row['raw_date']),
                 'status'           => ucfirst($row['status']),
                 'price'            => (int) $row['price'],
@@ -194,11 +208,14 @@
                     s.id_penyewaan AS order_id,
                     s.tanggal_sewa AS raw_date,
                     s.alamat_pengiriman AS location,
+                    s.latitude,
+                    s.longitude,
                     s.status,
                     ds.jumlah,
                     ds.jumlah_hari,
                     ds.sub_total AS price,
                     k.id_kendaraan,
+                    k.id_kategori,
                     k.nama,
                     k.foto
                 FROM penyewaan s
@@ -216,10 +233,13 @@
             $namaKendaraan = $row['nama'] . ((int)$row['jumlah'] > 1 ? ' (x' . (int)$row['jumlah'] . ')' : '');
             $results[] = [
                 'id_kendaraan'     => (int) $row['id_kendaraan'],
+                'vehicle_category' => mapKategoriKendaraan($row['id_kategori']),
                 'category'         => 'rentals',
                 'transaction_type' => 'Rented',
                 'name'             => $namaKendaraan,
                 'location'         => $row['location'],
+                'latitude'         => $row['latitude'] !== null ? (float) $row['latitude'] : null,
+                'longitude'        => $row['longitude'] !== null ? (float) $row['longitude'] : null,
                 'formatted_date'   => formatTanggal($row['raw_date']),
                 'status'           => ucfirst($row['status']),
                 'price'            => (int) $row['price'],

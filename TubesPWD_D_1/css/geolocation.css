@@ -1,0 +1,303 @@
+/* =========================================================
+   MODUL GEOLOCATION & PETA (CHECKOUT & GARAGE)
+   ========================================================= */
+
+/* --- Bagian 1: Pinpoint Lokasi Pengiriman (Checkout) --- */
+.pinpoint-box {
+  margin-top: 12px;
+  padding: 16px;
+  background-color: #1e1e1e;
+  border: 1px solid #383838;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pinpoint-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pinpoint-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f3f3f3;
+}
+
+.pinpoint-subtitle {
+  font-size: 12px;
+  color: #a0a0a0;
+  margin: 4px 0 0 0;
+}
+
+.btn-use-location {
+  background-color: #fca311;
+  color: #141414;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-use-location:hover {
+  background-color: #f3f3f3;
+}
+
+.btn-use-location:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pinpoint-status {
+  background-color: #2a2a2a;
+  border: 1px solid #383838;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12px;
+  color: #cccccc;
+}
+
+.pinpoint-status.is-success {
+  background-color: #203b2b;
+  border-color: #315c3e;
+  color: #83d69b;
+}
+
+.pinpoint-status.is-error {
+  background-color: #472727;
+  border-color: #713b3b;
+  color: #f18b8b;
+}
+
+#checkout-map {
+  width: 100%;
+  height: 450px;
+  border-radius: 10px;
+  border: 1px solid #383838;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.pinpoint-coords {
+  font-size: 12px;
+  color: #b5b5b5;
+}
+
+.pinpoint-coords strong {
+  color: #fca311;
+}
+
+/* --- Bagian 2: Jendela Pop-up Track Order & Rental (Garage) --- */
+.track-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9999;
+}
+
+.track-modal-card {
+  width: 100%;
+  max-width: 780px;
+  background-color: #2a2a2a;
+  border: 1px solid #383838;
+  border-radius: 16px;
+  padding: 22px;
+  color: #f3f3f3;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.track-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid #383838;
+  padding-bottom: 12px;
+}
+
+.track-modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #fca311;
+}
+
+.track-modal-subtitle {
+  margin: 4px 0 0 0;
+  font-size: 13px;
+  color: #cccccc;
+}
+
+.track-close-btn {
+  background-color: #1e1e1e;
+  color: #f3f3f3;
+  border: 1px solid #383838;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.track-close-btn:hover {
+  border-color: #fca311;
+  color: #fca311;
+}
+
+.track-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.track-info-box {
+  background-color: #1e1e1e;
+  border: 1px solid #383838;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.track-info-label {
+  font-size: 11px;
+  color: #aaaaaa;
+}
+
+.track-info-box strong {
+  font-size: 13px;
+  color: #f3f3f3;
+}
+
+.track-no-pinpoint {
+  background-color: #49351d;
+  border: 1px solid #725126;
+  color: #ffc36a;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 13px;
+}
+
+.track-map-wrapper {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #383838;
+}
+
+.track-map-wrapper.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  border: none;
+  z-index: 10000;
+}
+
+#track-map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.btn-full-map {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1001;
+  background-color: #fca311;
+  color: #141414;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.btn-full-map:hover {
+  background-color: #f3f3f3;
+}
+
+/* Pin Marker Titik A (Asal) & Titik B (Tujuan) */
+.custom-map-pin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.custom-map-pin span {
+  transform: rotate(45deg);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pin-origin {
+  background-color: #fca311;
+  color: #141414;
+}
+
+.pin-dest {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+.leaflet-tooltip.pin-label {
+  background-color: #1e1e1e;
+  color: #f3f3f3;
+  border: 1px solid #fca311;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.leaflet-tooltip.pin-label::before {
+  border-top-color: #fca311;
+}
+
+/* --- Bagian 3: Responsif Mobile --- */
+@media (max-width: 640px) {
+  #checkout-map {
+    height: 320px;
+  }
+
+  .track-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .track-map-wrapper {
+    height: 260px;
+  }
+}
