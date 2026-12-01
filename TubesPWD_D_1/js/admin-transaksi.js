@@ -517,9 +517,3 @@ if (btnSignOut) {
         }
     });
 }
-
-var initialEl = document.getElementById("admin-initial");
-
-if (res.admin_initial && initialEl) {
-    initialEl.textContent = res.admin_initial;
-}
