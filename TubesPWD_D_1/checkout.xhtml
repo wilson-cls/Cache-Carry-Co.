@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../TubesPWD_D_1/css/style.css" />
   <link rel="stylesheet" type="text/css" href="../TubesPWD_D_1/css/cart.css" />
   <link rel="stylesheet" type="text/css" href="../TubesPWD_D_1/css/checkout.css" />
+  <link rel="stylesheet" type="text/css" href="../TubesPWD_D_1/css/geolocation.css" />
   <link rel="icon" type="image/svg+xml" href="../TubesPWD_D_1/images/Logo.svg" />
 </head>
 
@@ -38,11 +39,11 @@
     </div>
   </div>
 
-  <!-- Geolocation -->
+  <!-- fitur geolocation pinpoint lokasi pengiriman (opsional) -->
   <div id="pinpointBox" class="pinpoint-box">
     <div class="pinpoint-header">
       <div>
-        <span class="pinpoint-title">Pinpoint Delivery Location</span>
+        <span class="pinpoint-title">Pinpoint Delivery Location (Optional)</span>
         <p class="pinpoint-subtitle">Click "Use My Current Location" to detect your GPS location and drag the pin to adjust.</p>
       </div>
       <button type="button" id="useCurrentLocationBtn" class="btn-use-location">Use My Current Location</button>
@@ -55,7 +56,7 @@
     <div id="checkout-map"></div>
 
     <div id="pinpointCoords" class="pinpoint-coords">
-      Selected Coordinates: <strong>Not set</strong>
+      Selected Coordinates: <strong>Not set (Optional)</strong>
     </div>
   </div>
 </div>
@@ -110,6 +111,7 @@
 
   <script type="text/javascript" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="text/javascript" src="../TubesPWD_D_1/js/script.js"></script>
+  <script type="text/javascript" src="../TubesPWD_D_1/js/geolocation.js"></script>
   <script type="text/javascript" src="../TubesPWD_D_1/js/checkout.js"></script>
 </body>
 </html>

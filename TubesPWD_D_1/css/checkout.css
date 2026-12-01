@@ -455,99 +455,6 @@ body::-webkit-scrollbar-thumb:hover {
   background-color: #f3f3f3;
 }
 
-/* Geolocation */
-.pinpoint-box {
-  margin-top: 12px;
-  padding: 16px;
-  background-color: #1e1e1e;
-  border: 1px solid #383838;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.pinpoint-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.pinpoint-title {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-  color: #f3f3f3;
-}
-
-.pinpoint-subtitle {
-  font-size: 12px;
-  color: #a0a0a0;
-  margin: 4px 0 0 0;
-}
-
-.btn-use-location {
-  background-color: #fca311;
-  color: #141414;
-  border: none;
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.btn-use-location:hover {
-  background-color: #f3f3f3;
-}
-
-.btn-use-location:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.pinpoint-status {
-  background-color: #2a2a2a;
-  border: 1px solid #383838;
-  border-radius: 8px;
-  padding: 9px 12px;
-  font-size: 12px;
-  color: #cccccc;
-}
-
-.pinpoint-status.is-success {
-  background-color: #203b2b;
-  border-color: #315c3e;
-  color: #83d69b;
-}
-
-.pinpoint-status.is-error {
-  background-color: #472727;
-  border-color: #713b3b;
-  color: #f18b8b;
-}
-
-#checkout-map {
-  width: 100%;
-  height: 450px;
-  border-radius: 10px;
-  border: 1px solid #383838;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.pinpoint-coords {
-  font-size: 12px;
-  color: #b5b5b5;
-}
-
-.pinpoint-coords strong {
-  color: #fca311;
-}
-
 /* tampilan untuk mobile */
 @media (max-width: 640px) {
   #checkoutPage.checkout-container {
@@ -603,9 +510,5 @@ body::-webkit-scrollbar-thumb:hover {
 
   #checkoutPage .grand-total-amount {
     font-size: 22px;
-  }
-
-  #checkout-map {
-    height: 320px;
   }
 }
