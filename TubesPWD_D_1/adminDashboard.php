@@ -3,6 +3,33 @@
     $conn = mysqli_connect('localhost', 'root', '', 'cache_carry_co');
     header('Content-Type: application/json; charset=utf-8');
 
+    // Mengambil nama admin yang sedang login
+    $idPengguna = (int) $_SESSION['id_pengguna'];
+
+    $queryAdmin = "SELECT nama FROM pengguna WHERE id_pengguna = ?";
+    $stmtAdmin = mysqli_prepare($conn, $queryAdmin);
+
+    mysqli_stmt_bind_param($stmtAdmin, 'i', $idPengguna);
+    mysqli_stmt_execute($stmtAdmin);
+
+    $resultAdmin = mysqli_stmt_get_result($stmtAdmin);
+    $dataAdmin = mysqli_fetch_assoc($resultAdmin);
+
+    mysqli_stmt_close($stmtAdmin);
+
+    // Mengubah nama admin menjadi inisial
+    $namaAdmin = $dataAdmin['nama'] ?? '';
+    $adminInitial = '';
+
+    $namaParts = explode(' ', trim($namaAdmin));
+
+    foreach ($namaParts as $part) {
+        if ($part !== '') {
+            $adminInitial .= strtoupper(substr($part, 0, 1));
+        }
+    }
+
+
     // Menghitung transaksi Processing
     $queryProcessing = "SELECT
             (SELECT COUNT(*) FROM pembelian WHERE status = 'processed')
@@ -103,6 +130,7 @@
     // Mengirim seluruh data dashboard
     echo json_encode([
         'success' => true,
+        'admin_initial' => $adminInitial,
         'statistics' => [
             'total_processing' => (int) $totalProcessing,
             'total_shipped' => (int) $totalShipped,
