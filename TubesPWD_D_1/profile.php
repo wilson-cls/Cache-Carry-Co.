@@ -12,7 +12,7 @@ if (!isset($_SESSION['id_pengguna'])) {
     http_response_code(401);
     echo json_encode([
         'success' => false,
-        'message' => 'Your login session has ended. Please log in again.'
+        'message' => "Your login session has ended. Please log in again."
     ]);
     exit;
 }
@@ -142,7 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo json_encode([
             'success'    => false,
             'error_type' => 'duplicate_email',
-            'message'    => 'Email "' . $email . '" already registered on another account. Please use a different email.'  //Messagenya ditampilin javascript default (diatas gitu) kalau email duplikat
+            'message'    => 'Email "' . $email . '" Already registered on another account. Please use a different email.'  //Messagenya ditampilin javascript default (diatas gitu) kalau email duplikat
         ]);
         
         exit;

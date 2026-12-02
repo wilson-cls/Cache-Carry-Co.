@@ -25,7 +25,7 @@ if (isset($conn) && $conn instanceof mysqli) {
 
 if (!$db) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Koneksi database mysqli gagal.']);
+    echo json_encode(['success' => false, 'message' => "MySQLi database connection failed."]);
     exit;
 }
 

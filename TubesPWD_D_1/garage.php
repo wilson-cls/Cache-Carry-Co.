@@ -13,7 +13,7 @@
 
     if (!$db) {
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Koneksi database mysqli tidak ditemukan.']);
+        echo json_encode(['success' => false, 'message' => 'MySQLi database connection not found.']);
         exit;
     }
 
@@ -64,7 +64,7 @@
         $mode = $input['mode'] ?? '';
         if ($idKendaraan < 1 || !in_array($mode, ['buy', 'rent'], true)) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Data kendaraan atau mode transaksi tidak valid.']);
+            echo json_encode(['success' => false, 'message' => 'Vehicle data or transaction method is not valid.']);
             exit;
         }
 
@@ -77,7 +77,7 @@
 
         if (!$vehicle) {
             http_response_code(404);
-            echo json_encode(['success' => false, 'message' => 'Kendaraan tidak ditemukan.']);
+            echo json_encode(['success' => false, 'message' => 'Vehicle not found.']);
             exit;
         }
 
@@ -86,7 +86,7 @@
             $labelMode = ($mode === 'buy') ? 'pembelian' : 'penyewaan';
             echo json_encode([
                 'success' => false,
-                'message' => 'Maaf, stok ' . $labelMode . ' untuk ' . $vehicle['nama'] . ' sedang habis.'
+                'message' => 'Sorry, out of stock ' . $labelMode . ' for' . $vehicle['nama'] . ' is running out.'
             ]);
             exit;
         }
@@ -106,7 +106,7 @@
         if ($targetUnits > $availableStock) {
             echo json_encode([
                 'success' => false,
-                'message' => 'Stok ' . $vehicle['nama'] . ' tidak mencukupi (tersisa ' . $availableStock . ' unit, dan sudah ada di keranjangmu).'
+                'message' => 'Stok ' . $vehicle['nama'] . ' not enough (only ' . $availableStock . ' units left, and its already in your cart).'
             ]);
             exit;
         }
@@ -134,14 +134,14 @@
             http_response_code(500);
             echo json_encode([
                 'success' => false,
-                'message' => 'Gagal menambahkan kendaraan ke keranjang.'
+                'message' => 'Failed to add the vehicle to the cart.'
             ]);
             exit;
         }
 
         echo json_encode([
             'success'  => true,
-            'message'  => 'Berhasil ditambahkan ke keranjang.',
+            'message'  => 'Successfully added to the cart.',
             'redirect' => 'cart.xhtml'
         ]);
         exit;

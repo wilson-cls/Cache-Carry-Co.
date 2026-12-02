@@ -8,7 +8,13 @@ Repository ini dibuat untuk memenuhi Tugas Besar mata kuliah **Pemrograman Web D
 Website dan seluruh konten di dalamnya **murni bersifat fiktif, hiburan, dan simulasi belaka**. Seluruh transaksi, data kendaraan, dan fitur transaksi yang ada di dalam website ini hanyalah contoh kasus untuk keperluan tugas kuliah dan tidak mewakili transaksi di dunia nyata.
 
 ---
-
+##  Cara Pakai setup_seed.php
+1. Pastikan sudah import 'cache_carry_co.sql' di phpMyAdmin<br>
+2. Buka 'index.xhtml' lewat localhost (seperti demo biasa)<br>
+3. Ganti 'index.xhtml' di URL browser menjadi 'setup_seed.php', lalu tekan Enter<br>
+4. Jika muncul pesan sukses, ganti kembali URL ke 'login.xhtml' dan silakan login
+ 
+---
 ##  Test Accounts
 ##### Admin Account:
 User: admin<br>
