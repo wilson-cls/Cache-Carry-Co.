@@ -51,7 +51,7 @@
         return $map[(int) $idKategori] ?? 'Darat';
     }
 
-    // FITUR BUY AGAIN & RENT AGAIN -> MASUK KE TABEL `keranjang`
+    // FITUR BUY AGAIN & RENT AGAIN --> MASUK KE TABEL `keranjang`
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $input = json_decode(file_get_contents('php://input'), true);
 
@@ -156,7 +156,7 @@
     }
 
     $results = [];
-    // TAB ACTIVE ORDERS: tabel pembelian dengan status selain 'done' dan 'cancelled'
+    // TAB ACTIVE ORDERS
     if ($category === 'orders') {
         $sql = "SELECT 
                     p.id_pembelian AS order_id,
@@ -202,7 +202,7 @@
         $stmt->close();
     }
 
-    // TAB ACTIVE RENTALS: tabel penyewaan dengan status selain 'done' dan 'cancelled'
+    // TAB ACTIVE RENTALS
     elseif ($category === 'rentals') {
         $sql = "SELECT 
                     s.id_penyewaan AS order_id,
@@ -249,7 +249,7 @@
         $stmt->close();
     }
 
-    // TAB HISTORY: gabungan pembelian & penyewaan yang statusnya 'done' atau 'cancelled'
+    // TAB HISTORY
     elseif ($category === 'history') {
         $tempHistory = [];
 
