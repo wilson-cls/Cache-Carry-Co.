@@ -7,9 +7,7 @@
     //post menyimpan data checkout atau add to cart
     if($_SERVER['REQUEST_METHOD'] === 'POST') {
         $input = json_decode(file_get_contents('php://input'), true);
-
-        $action = $input['action'] ?? '';
-
+        
         if (!is_logged_in()) {
             echo json_encode([
                 "success" => false,
