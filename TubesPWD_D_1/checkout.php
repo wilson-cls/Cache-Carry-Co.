@@ -1,6 +1,7 @@
 <?php 
     require_once "koneksi.php";
-
+    require_once __DIR__ . '/guard.php';
+    $conn = mysqli_connect('localhost', 'root', '', 'cache_carry_co');
     header('Content-Type: application/json; charset=utf-8');
 
     function keluar($data, $code = 200) {
@@ -9,10 +10,22 @@
         exit;
     }
 
-    if(!isset($_SESSION['id_pengguna'])) {
-        keluar(["success" => false, "message" => "Please sign in first"], 401);
+    if(!is_logged_in()) {
+        keluar([
+            "success" => false,
+            "message" => "Please sign in first",
+            "redirect" => "login.xhtml"
+        ], 401);
     }
 
+    if (!isset($_SESSION['checkout']) && !isset($_SESSION['checkout_cart'])) {
+        keluar([
+            "success" => false,
+            "message" => "No checkout data",
+            "redirect" => "vehicle.xhtml"
+        ], 400);
+    }
+    
     $idUser = intval($_SESSION['id_pengguna']);
 
     $daftarCheckout = [];
