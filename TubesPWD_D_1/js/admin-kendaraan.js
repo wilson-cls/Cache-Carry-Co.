@@ -349,10 +349,90 @@ document.addEventListener("DOMContentLoaded", function () {
 
 const btnSignOut = document.querySelector("#sign-out-button");
 // Logout admin
+document.addEventListener("click", function (e) {
+    const signOutTrigger = e.target.closest("#sign-out-button");
+    if (!signOutTrigger) return;
+
+    e.preventDefault();
+
+    if (document.getElementById("js-sign-out-overlay")) return;
+
+    const overlay = document.createElement("div");
+    overlay.id = "js-sign-out-overlay";
+    overlay.style.cssText = [
+        "position: fixed",
+        "inset: 0",
+        "background: rgba(0, 0, 0, 0.6)",
+        "display: flex",
+        "align-items: center",
+        "justify-content: center",
+        "z-index: 99999"
+    ].join(";");
+
+    const box = document.createElement("div");
+    box.style.cssText = [
+        "background: #1e1e1e",
+        "color: #f3f3f3",
+        "padding: 24px",
+        "border-radius: 12px",
+        "width: 90%",
+        "max-width: 360px",
+        "text-align: center",
+        "box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45)",
+        "border: 1px solid rgba(252, 163, 17, 0.25)"
+    ].join(";");
+
+    const desc = document.createElement("p");
+    desc.textContent = "Are you sure you want to sign out?";
+    desc.style.cssText = "margin: 0 0 20px 0; color: #f3f3f3; font-size: 16px;";
+
+    const actions = document.createElement("div");
+    actions.style.cssText = "display: flex; gap: 12px; justify-content: center;";
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.textContent = "Cancel";
+    cancelBtn.style.cssText = [
+        "padding: 8px 16px",
+        "cursor: pointer",
+        "background: transparent",
+        "color: #fca311",
+        "border: 1px solid #fca311",
+        "border-radius: 8px"
+    ].join(";");
+
+    const confirmBtn = document.createElement("button");
+    confirmBtn.type = "button";
+    confirmBtn.textContent = "Sign Out";
+    confirmBtn.style.cssText = [
+        "padding: 8px 16px",
+        "cursor: pointer",
+        "background: #fca311",
+        "color: #1e1e1e",
+        "border: 1px solid #fca311",
+        "border-radius: 8px",
+        "font-weight: 600"
+    ].join(";");
+
+    cancelBtn.addEventListener("click", function () {
+        overlay.remove();
+    });
+
+    confirmBtn.addEventListener("click", function () {
+        window.location.href = "logout.php";
+    });
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(confirmBtn);
+    box.appendChild(desc);
+    box.appendChild(actions);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+});
+
 if (btnSignOut) {
-    btnSignOut.addEventListener("click", function() {
-        if (confirm("Are you sure you want to sign out?")) {
-            window.location.href = "logout.php";
-        }
+    btnSignOut.addEventListener("click", function (e) {
+        e.preventDefault();
+        openSignOutModal();
     });
 }
