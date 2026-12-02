@@ -132,6 +132,8 @@ if (transactionTableBody) {
         document.getElementById("detail-vehicle-name").textContent =
             transaction.kendaraan || "-";
 
+        document.getElementById("detail-vehicle-quantity").textContent =  (transaction.jumlah + "x" || "-");
+
         document.getElementById("detail-vehicle-price").textContent =
             transaction.harga || "-";
 

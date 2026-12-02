@@ -188,6 +188,7 @@
             GROUP_CONCAT(DISTINCT k.nama SEPARATOR ', ') AS kendaraan,
             SUM(dp.sub_total) AS harga,
             MAX(k.foto) AS foto,
+            dp.jumlah,
             p.alamat_pengiriman,
             p.tanggal_beli AS tanggal_transaksi,
             p.status
@@ -207,6 +208,7 @@
             GROUP_CONCAT(DISTINCT k.nama SEPARATOR ', ') AS kendaraan,
             SUM(ds.sub_total) AS harga,
             MAX(k.foto) AS foto,
+            ds.jumlah,
             s.alamat_pengiriman,
             s.tanggal_sewa AS tanggal_transaksi,
             s.status

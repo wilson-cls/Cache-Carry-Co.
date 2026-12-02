@@ -283,19 +283,33 @@
 
 /* VEHICLE INFORMATION POP UP*/
 #detail-vehicle-information {
-    margin: 18px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 18px 0 28px;
 }
 
 #detail-vehicle-name {
     color: #F3F3F3;
     font-size: 20px;
-    margin-bottom: 5px;
+    line-height: 1.3;
+    margin: 0;
+}
+
+#detail-vehicle-quantity {
+    color: #A0A0A0;
+    font-size: 14px;
+    line-height: 1.3;
+    margin: 0;
 }
 
 #detail-vehicle-price {
     color: #FCA311;
     font-size: 16px;
     font-weight: 700;
+    line-height: 1.4;
+    margin: 0;
 }
 
 /* TRANSACTION INFORMATION POP UP*/
