@@ -206,7 +206,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 tagPillHtml = `<span class="tag-pill">${item.transaction_type}</span>`;
             }
 
-            // [DIUBAH] Ambil class warna sesuai status transaksi
+            // Ambil class warna sesuai status transaksi
             const badgeClass = getStatusBadgeClass(item.status);
 
             let rightActionHtml = "";

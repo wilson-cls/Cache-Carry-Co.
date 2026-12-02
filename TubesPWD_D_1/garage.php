@@ -51,7 +51,7 @@
         return $map[(int) $idKategori] ?? 'Darat';
     }
 
-    // [DIUBAH] FITUR BUY AGAIN & RENT AGAIN -> MASUK KE TABEL `keranjang`
+    // FITUR BUY AGAIN & RENT AGAIN -> MASUK KE TABEL `keranjang`
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $input = json_decode(file_get_contents('php://input'), true);
 
@@ -156,7 +156,7 @@
     }
 
     $results = [];
-    // TAB ACTIVE ORDERS: tabel pembelian dengan status != 'done'
+    // TAB ACTIVE ORDERS: tabel pembelian dengan status selain 'done' dan 'cancelled'
     if ($category === 'orders') {
         $sql = "SELECT 
                     p.id_pembelian AS order_id,
@@ -174,7 +174,7 @@
                 FROM pembelian p
                 INNER JOIN detail_pembelian dp ON p.id_pembelian = dp.id_pembelian
                 INNER JOIN kendaraan k ON dp.id_kendaraan = k.id_kendaraan
-                WHERE p.id_pengguna = ? AND p.status != 'done'
+                WHERE p.id_pengguna = ? AND LOWER(p.status) NOT IN ('done', 'cancelled')
                 ORDER BY p.tanggal_beli DESC, dp.id_detail ASC";
 
         $stmt = $db->prepare($sql);
@@ -202,7 +202,7 @@
         $stmt->close();
     }
 
-    // TAB ACTIVE RENTALS: tabel penyewaan dengan status != 'done'
+    // TAB ACTIVE RENTALS: tabel penyewaan dengan status selain 'done' dan 'cancelled'
     elseif ($category === 'rentals') {
         $sql = "SELECT 
                     s.id_penyewaan AS order_id,
@@ -221,7 +221,7 @@
                 FROM penyewaan s
                 INNER JOIN detail_penyewaan ds ON s.id_penyewaan = ds.id_penyewaan
                 INNER JOIN kendaraan k ON ds.id_kendaraan = k.id_kendaraan
-                WHERE s.id_pengguna = ? AND s.status != 'done'
+                WHERE s.id_pengguna = ? AND LOWER(s.status) NOT IN ('done', 'cancelled')
                 ORDER BY s.tanggal_sewa DESC, ds.id_detail ASC";
 
         $stmt = $db->prepare($sql);
@@ -249,11 +249,11 @@
         $stmt->close();
     }
 
-    // TAB HISTORY: gabungan pembelian & penyewaan yang statusnya = 'done'
+    // TAB HISTORY: gabungan pembelian & penyewaan yang statusnya 'done' atau 'cancelled'
     elseif ($category === 'history') {
         $tempHistory = [];
 
-        // Ambil dari pembelian (status = 'done')
+        // Ambil dari pembelian (status = 'done' atau 'cancelled')
         $sqlBeli = "SELECT 
                         p.tanggal_beli AS raw_date,
                         p.alamat_pengiriman AS location,
@@ -266,7 +266,7 @@
                     FROM pembelian p
                     INNER JOIN detail_pembelian dp ON p.id_pembelian = dp.id_pembelian
                     INNER JOIN kendaraan k ON dp.id_kendaraan = k.id_kendaraan
-                    WHERE p.id_pengguna = ? AND p.status = 'done'";
+                    WHERE p.id_pengguna = ? AND LOWER(p.status) IN ('done', 'cancelled')";
 
         $stmtBeli = $db->prepare($sqlBeli);
         $stmtBeli->bind_param('i', $idPengguna);
@@ -290,7 +290,7 @@
         }
         $stmtBeli->close();
 
-        // Ambil dari penyewaan (status = 'done')
+        // Ambil dari penyewaan (status = 'done' atau 'cancelled')
         $sqlSewa = "SELECT 
                         s.tanggal_sewa AS raw_date,
                         s.alamat_pengiriman AS location,
@@ -303,7 +303,7 @@
                     FROM penyewaan s
                     INNER JOIN detail_penyewaan ds ON s.id_penyewaan = ds.id_penyewaan
                     INNER JOIN kendaraan k ON ds.id_kendaraan = k.id_kendaraan
-                    WHERE s.id_pengguna = ? AND s.status = 'done'";
+                    WHERE s.id_pengguna = ? AND LOWER(s.status) IN ('done', 'cancelled')";
 
         $stmtSewa = $db->prepare($sqlSewa);
         $stmtSewa->bind_param('i', $idPengguna);
